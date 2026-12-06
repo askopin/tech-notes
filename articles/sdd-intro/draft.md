@@ -52,7 +52,7 @@ One or more implementing agents work through the tasks one by one, marking each 
 
 5. Validate
 
-The result of the implementation is checked against the spec, whenevere possible it should be done by the automated tests derived directly from the specs.
+The result of the implementation is checked against the spec. Whenever possible, this should be done by automated tests derived directly from the specs.
 
 ## Three levels of SDD
 
@@ -64,7 +64,7 @@ A spec is created for every feature you build, but specs are ephemeral, throw-aw
 
 ### Level 2 — Spec-anchored
 
-Specs are kept after the implementation is done and serve as a source of context for future changes. This brings a some benefits, but it also introduces several challenges:
+Specs are kept after the implementation is done and serve as a source of context for future changes. This brings some benefits, but it also introduces several challenges:
 
 - how to store the specs;
 - how to keep them up to date and consistent;
@@ -76,15 +76,75 @@ The spec is the primary source of truth. Any change starts with updating the spe
 
 ## Tool landscape
 
+This section looks at three tools: Kiro, GitHub Spec Kit and OpenSpec. They all implement the same basic loop of spec, plan, tasks and implement, but differ in where they run and in what happens to the spec once the feature is done.
+
+### Kiro
+
+Kiro is an agentic IDE from AWS, built on Code OSS (the open-source base of VS Code), with SDD built into the product; a standalone CLI shares the same agent. Models are served through Amazon Bedrock.
+
+A feature spec consists of three files:
+
+- `requirements.md`: user stories with acceptance criteria in EARS notation, a structured format such as "WHEN a user submits an invalid email format THE SYSTEM SHALL display an email validation error";
+- `design.md`: architecture, components, data flow;
+- `tasks.md`: a checklist of implementation tasks with their status.
+
+By default the flow goes requirements → design → tasks, and the next file is generated only after you confirm the previous one; a design-first variant is also available. Besides feature specs, there are bugfix specs (current, expected and unchanged behavior) and quick specs, which generate all three files in one pass. Tasks can be run one by one, or all at once, in which case independent tasks run in parallel waves.
+
+There is no dedicated way to share specs between repositories. In a multi-root workspace the agent can work with specs from any of the open repositories, and global steering files (`~/.kiro/steering/`) apply to every project on the machine. Beyond that, the docs suggest keeping specs in a central repository and linking it through git submodules or symlinks.
+
+**Why choose it**: everything is integrated and works out of the box, with no setup and no glue between tools.
+
+**Why not**: it means switching your IDE (or using its CLI) rather than adding a process to the agent you already use, model access goes only through Kiro's own credits and AWS infrastructure, and the process is heavy for small changes.
+
+### GitHub Spec Kit
+
+Spec Kit is an open-source toolkit: a Python CLI (`specify`) that sets up a project, plus a set of commands installed into the coding agent you already use. It supports any reasonable coding agent. Everything lives in the repository, in `.specify/`.
+
+A project starts with a constitution (`/speckit.constitution`): a file of project principles, such as test-first or simplicity, that every plan is checked against. Each feature then goes through a series of commands:
+
+- `/speckit.specify`: what and why, with no technical choices; open questions are marked `[NEEDS CLARIFICATION]`;
+- `/speckit.clarify`: the agent asks up to five questions to resolve ambiguities;
+- `/speckit.plan`: the technical design, checked against the constitution;
+- `/speckit.tasks`: a phased task list, with `[P]` marking tasks that can run in parallel;
+- `/speckit.analyze` and `/speckit.checklist`: consistency checks across artifacts and "unit tests for requirements";
+- `/speckit.implement`, followed by `/speckit.converge`, which compares the result to the spec and adds tasks for the gaps.
+
+Each feature gets its own folder, `specs/NNN-feature/`, with `spec.md`, `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md` and `tasks.md`. What happens to these after the feature ships is left to the team: the docs describe several options, from keeping a living spec up to date to keeping only the constitution, and none of them is the default.
+
+Spec Kit has no mechanism for sharing specs between repositories. For interfaces between components in different repositories, its docs describe contract-driven development: the providing side owns the contract and publishes it as a versioned artifact, and consumers pin a specific version. This is a convention, with no automatic synchronization behind it.
+
+**Why choose it**: it is agent-neutral, open source and extensible, and it has the strictest process of the three, with explicit gates and a full audit trail per feature.
+
+**Why not**: it is slow, it produces a lot of text and eats a lot of tokens, and you may end up in a situation where you have more markdown than code.
+
+### OpenSpec
+
+OpenSpec is a lighter open-source CLI built around changes instead of features. `openspec/specs/` describes how the system currently behaves. Each change gets its own folder in `openspec/changes/`, with a proposal, tasks, an optional design and delta specs, which mark requirements as added, modified or removed. When the change is done, it is archived, and its deltas are merged into the main specs.
+
+The default OpenSpec process looks like this:
+
+- `/opsx:propose`: generates the full set of artifacts: `spec`, `design`, `tasks` and deltas to the existing specs;
+- `/opsx:apply`: implements the code according to the spec;
+- `/opsx:archive`: archives the change, putting the spec into the `specs` folder and applying the deltas.
+
+But the flow is easy to customize, and the developers provide several built-in flows, including `/opsx:init` followed by repeated `/opsx:continue`, then `/opsx:apply` and `/opsx:archive`, which creates the artifacts one by one.
+
+OpenSpec has experimental stores mechanism to share specs between repositories: the `openspec/` folder moves into its own git repository, which several code repositories register and use, so a single change can plan work that spans repositories. Syncing is left to git: OpenSpec never clones, pulls or pushes the store itself.
+
+**Why choose it**: it keeps a single, current description of the system, which makes it a natural fit for spec-anchored development and for existing codebases, where most work modifies behavior rather than creating it from scratch. It also produces far fewer files per change than Spec Kit.
+
+**Why not**: although you can describe a custom flow and custom intermediate artifacts, you can't change the spec structure, introduce any kind of hierarchy into the specs, or refer from one spec to another in a reliable way.
+
 ## Pros
 
-- prevents requiements drift
-- allows to preserve not only the behavior but also the intent behind it
+- prevents requirements drift;
+- allows you to preserve not only the behavior but also the intent behind it.
 
 ## Cons / criticism
 
-- while it at first glance it seems to be that specs are easier to review since they are written in a natural language it's actually surprisingly hard 
-- the token overhead is significant
+- at first glance, specs seem easier to review since they are written in natural language, but it's actually surprisingly hard;
+- the token overhead is significant (about 1.5x for OpenSpec, up to 4–10x with Spec Kit);
+- the process tends to turn into a waterfall-like nightmare.
 
 ## When to use / not
 
