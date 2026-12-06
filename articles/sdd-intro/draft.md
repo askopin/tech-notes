@@ -138,14 +138,50 @@ OpenSpec has experimental stores mechanism to share specs between repositories: 
 ## Pros
 
 - prevents requirements drift;
-- allows you to preserve not only the behavior but also the intent behind it.
+- allows you to preserve not only the behavior but also the intent behind it;
+- saves the agent from lookup loops in huge codebases (although this can lead to multiplying bugs if the specs are outdated);
+- provides a more or less reliable way to share machine-readable requirements across teams and platforms;
+- keeps the agent within bounds: it follows the agreed behavior instead of inventing it on the fly;
+- gives a basis for validation: the result can be checked against the spec end to end, not only against the unit tests the agent wrote for itself;
+- lets you use different models for different phases: a stronger one for the spec and design, a cheaper one for implementing the tasks;
+- gives the team a shared process, which makes it easier to share what works;
+- specs can be reviewed by a person unfamiliar with code.
 
 ## Cons / criticism
 
 - at first glance, specs seem easier to review since they are written in natural language, but it's actually surprisingly hard;
+- bad specs are much worse than absent ones: they force agents to draw wrong conclusions;
 - the token overhead is significant (about 1.5x for OpenSpec, up to 4–10x with Spec Kit);
-- the process tends to turn into a waterfall-like nightmare.
+- the process tends to turn into a waterfall-like nightmare;
+- specs are often generated from a one- or two-sentence prompt and never read, so the reviewer ends up with more unread text, not less;
+- when one agent writes the spec and another reviews it, nobody checks whether it describes the right system: a coherent spec for the wrong design passes review just as well;
+- natural language is ambiguous, so the agent fills the gaps on its own; a spec precise enough to leave no gaps is effectively code;
+- nothing enforces the spec: no reliable mechanism compares the change the spec describes with the change the agent actually made;
+- specs go stale: without discipline, they drift from the code within weeks and start to mislead both people and agents;
+- with no links between documents, the same decision ends up in several places, and specs start to contradict each other as they grow;
+- specs written for an agent are often full of implementation details but miss the business context, so other developers find them hard to pick up.
 
 ## When to use / not
 
-## Conclusion
+With the current generation of tools, SDD works best for mid-sized projects in a monorepo. The lack of proper links between specs, of structure, and of a built-in way to incorporate other types of requirements makes it hard to use current SDD practices efficiently at a really large enterprise scale. For smaller projects, a code-as-documentation approach plus a set of design and architecture docs is usually enough, and the SDD overhead isn't worth paying.
+
+Whatever the size, using SDD efficiently requires a significant level of team discipline: specs need maintenance, and they have to be reviewed even when their readability is far from perfect.
+
+Managing specs also requires a good choice of model: it should be powerful enough, have a large enough context window and be good at technical writing. While you can get some benefit by delegating the implementation to a cheaper model, the Specify and Plan steps require more brainpower than you would expect from a regular coding agent. Even some frontier models are quite bad at working with specs, and small self-hosted models are simply a no-go.
+
+## Links
+
+Official documentation:
+
+- Kiro: [docs](https://kiro.dev/docs/specs/), [models](https://kiro.dev/docs/models/), [steering](https://kiro.dev/docs/steering/)
+- GitHub Spec Kit: [docs](https://github.github.io/spec-kit/), [repository](https://github.com/github/spec-kit)
+- OpenSpec: [stores](https://openspec.dev/docs/stores), [repository](https://github.com/Fission-AI/OpenSpec)
+
+Articles and discussions:
+
+- Birgitta Böckeler, [Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl](https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html)
+- GitHub Blog, [Spec-driven development with AI: Get started with a new open source toolkit](https://github.blog/news-insights/product-news/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/)
+- Kiro Blog, [Introducing Kiro](https://kiro.dev/blog/introducing-kiro/)
+- Colin Eberhardt (Scott Logic), [Putting Spec Kit through its paces: radical idea or reinvented waterfall?](https://blog.scottlogic.com/2025/11/26/putting-spec-kit-through-its-paces-radical-idea-or-reinvented-waterfall.html)
+- Spec Kit docs, [Contract-driven development](https://github.com/github/spec-kit/blob/main/docs/how-to/contract-driven-development.md) and [Persisting specs](https://github.com/github/spec-kit/blob/main/docs/how-to/persisting-specs.md)
+- r/ExperiencedDevs, [Was Spec Driven Development a failure?](https://www.reddit.com/r/BetterOffline/comments/1w2ouje/specdriven_development_is_a_new_beautiful_trend/) 
