@@ -1,6 +1,6 @@
 ---
 title: "What Is Spec-Driven Development? A Practical Overview"
-status: draft   # outline | draft | ready | published
+status: ready   # outline | draft | ready | published
 published_url: ""
 ---
 
@@ -14,7 +14,7 @@ Coding agents are good at turning a request into code, but the requirements behi
 - there is nothing to check the output against, so review comes down to "does this look right?";
 - when requirements change, there is no single place to update them, so the agent works from stale context and the result has to be reworked.
 
-The key problem SDD solves is making requirements accessible to agents. To some extent, SDD is just a way to include agents in the requirements management process. The goal is to make requirements and intents machine-readable, eliminate ambiguous wording, and create a well-defined process for moving from requirements to implementation and validation. The spec becomes the main artifact, and the code follows from it.
+The key problem SDD solves is making requirements accessible to agents. To some extent, SDD is just a way to include agents in the requirements management process. The goal is to make requirements and intent machine-readable, eliminate ambiguous wording, and create a well-defined process for moving from requirements to implementation and validation. The spec becomes the main artifact, and the code follows from it.
 
 ## The spec
 
@@ -34,23 +34,23 @@ The core artifact of the SDD process is, as you have probably guessed, the spec,
 
 A typical SDD cycle goes through the following steps, each producing an artifact that the next one builds on.
 
-1. Specify
+### 1. Specify
 
 You feed your requirements, thoughts, considerations and constraints into the agent, and together you build the spec through an iterative process: asking questions, filling gaps, resolving contradictions. At this step you care less about implementation details, architecture or tooling, and focus instead on the intent, the behavior that follows from it and the potential limitations. The agent can help you stress-test the idea and find gaps, pitfalls and edge cases.
 
-2. Plan
+### 2. Plan
 
 This is where the implementation design is decided. The outcome is a design doc that lists all key decisions: architecture, tools, approaches. For this phase to succeed, the agent needs the project context, well-defined architectural standards, performance targets and other non-functional requirements. If different approaches were considered, it's good practice to write down the rationale for the choice that was made.
 
-3. Tasks
+### 3. Tasks
 
 The plan is broken down into granular tasks, grouped into milestones and, where possible, parallel tracks. Each task should be something you can implement and test in isolation: it has a clear scope, a definition of done, and references to the parts of the spec and plan it implements. Dependencies between tasks are stated explicitly, so it's clear what can run in parallel and what has to wait. Small tasks also keep each change small enough to review.
 
-4. Implement
+### 4. Implement
 
 One or more implementing agents work through the tasks one by one, marking each task as done once its checks pass. It's important to tell the agent what to do when a task can't be fulfilled as written: either find a workaround and highlight it at the end, or stop and raise the alarm. The right approach depends on the team and the system. A workaround keeps the work moving but risks a silent deviation from the spec; stopping is safer but slower.
 
-5. Validate
+### 5. Validate
 
 The result of the implementation is checked against the spec. Whenever possible, this should be done by automated tests derived directly from the specs.
 
@@ -76,7 +76,7 @@ The spec is the primary source of truth. Any change starts with updating the spe
 
 ## Tool landscape
 
-This section looks at three tools: Kiro, GitHub Spec Kit and OpenSpec. They all implement the same basic loop of spec, plan, tasks and implement, but differ in where they run and in what happens to the spec once the feature is done.
+This section looks at three tools: Kiro, GitHub Spec Kit and OpenSpec. They all implement the same basic loop of spec, plan, tasks and implement, but differ in where they run and in what happens to the spec once the feature is done. Validation is mostly left to you: only Spec Kit (`/speckit.converge`) and OpenSpec (the optional `/opsx:verify`) have a command that checks the result against the spec.
 
 ### Kiro
 
@@ -123,13 +123,13 @@ OpenSpec is a lighter open-source CLI built around changes instead of features. 
 
 The default OpenSpec process looks like this:
 
-- `/opsx:propose`: generates the full set of artifacts: `spec`, `design`, `tasks` and deltas to the existing specs;
+- `/opsx:propose`: generates the full set of artifacts (`proposal`, `spec`, `design`, `tasks` and deltas to the existing specs);
 - `/opsx:apply`: implements the code according to the spec;
 - `/opsx:archive`: archives the change, putting the spec into the `specs` folder and applying the deltas.
 
-But the flow is easy to customize, and the developers provide several built-in flows, including `/opsx:init` followed by repeated `/opsx:continue`, then `/opsx:apply` and `/opsx:archive`, which creates the artifacts one by one.
+But the flow is easy to customize, and the developers provide several built-in flows, including `/opsx:new` followed by repeated `/opsx:continue`, then `/opsx:apply` and `/opsx:archive`, which creates the artifacts one by one.
 
-OpenSpec has experimental stores mechanism to share specs between repositories: the `openspec/` folder moves into its own git repository, which several code repositories register and use, so a single change can plan work that spans repositories. Syncing is left to git: OpenSpec never clones, pulls or pushes the store itself.
+OpenSpec has an experimental stores mechanism to share specs between repositories: the `openspec/` folder moves into its own git repository, which several code repositories register and use, so a single change can plan work that spans repositories. Syncing is left to git: OpenSpec never clones, pulls or pushes the store itself.
 
 **Why choose it**: it keeps a single, current description of the system, which makes it a natural fit for spec-anchored development and for existing codebases, where most work modifies behavior rather than creating it from scratch. It also produces far fewer files per change than Spec Kit.
 
@@ -139,26 +139,30 @@ OpenSpec has experimental stores mechanism to share specs between repositories: 
 
 - prevents requirements drift;
 - allows you to preserve not only the behavior but also the intent behind it;
-- saves the agent from lookup loops in huge codebases (although this can lead to multiplying bugs if the specs are outdated);
 - provides a more or less reliable way to share machine-readable requirements across teams and platforms;
 - keeps the agent within bounds: it follows the agreed behavior instead of inventing it on the fly;
 - gives a basis for validation: the result can be checked against the spec end to end, not only against the unit tests the agent wrote for itself;
 - lets you use different models for different phases: a stronger one for the spec and design, a cheaper one for implementing the tasks;
 - gives the team a shared process, which makes it easier to share what works;
-- specs can be reviewed by a person unfamiliar with code.
+- allows specs to be reviewed by people unfamiliar with the code.
 
 ## Cons / criticism
 
-- at first glance, specs seem easier to review since they are written in natural language, but it's actually surprisingly hard;
+Some of the drawbacks are inherent to the approach and show up even when the process is followed properly:
+
+- at first glance, specs seem easier to review since they are written in natural language, but reviewing them is actually surprisingly hard;
 - bad specs are much worse than absent ones: they force agents to draw wrong conclusions;
-- the token overhead is significant (about 1.5x for OpenSpec, up to 4–10x with Spec Kit);
+- the token overhead is significant (in my measurements, about 1.5x for OpenSpec and up to 4–10x with Spec Kit);
+- natural language is ambiguous, so the agent fills the gaps on its own; a spec precise enough to leave no gaps is effectively code;
+- nothing enforces the spec: no reliable mechanism compares the change the spec describes with the change the agent actually made;
+- with no links between documents, the same decision ends up in several places, and specs start to contradict each other as they grow (rather the limitation of current tooling than approach itself).
+
+Others appear when the process is used wrong:
+
 - the process tends to turn into a waterfall-like nightmare;
 - specs are often generated from a one- or two-sentence prompt and never read, so the reviewer ends up with more unread text, not less;
 - when one agent writes the spec and another reviews it, nobody checks whether it describes the right system: a coherent spec for the wrong design passes review just as well;
-- natural language is ambiguous, so the agent fills the gaps on its own; a spec precise enough to leave no gaps is effectively code;
-- nothing enforces the spec: no reliable mechanism compares the change the spec describes with the change the agent actually made;
 - specs go stale: without discipline, they drift from the code within weeks and start to mislead both people and agents;
-- with no links between documents, the same decision ends up in several places, and specs start to contradict each other as they grow;
 - specs written for an agent are often full of implementation details but miss the business context, so other developers find them hard to pick up.
 
 ## When to use / not
@@ -184,4 +188,4 @@ Articles and discussions:
 - Kiro Blog, [Introducing Kiro](https://kiro.dev/blog/introducing-kiro/)
 - Colin Eberhardt (Scott Logic), [Putting Spec Kit through its paces: radical idea or reinvented waterfall?](https://blog.scottlogic.com/2025/11/26/putting-spec-kit-through-its-paces-radical-idea-or-reinvented-waterfall.html)
 - Spec Kit docs, [Contract-driven development](https://github.com/github/spec-kit/blob/main/docs/how-to/contract-driven-development.md) and [Persisting specs](https://github.com/github/spec-kit/blob/main/docs/how-to/persisting-specs.md)
-- r/ExperiencedDevs, [Was Spec Driven Development a failure?](https://www.reddit.com/r/BetterOffline/comments/1w2ouje/specdriven_development_is_a_new_beautiful_trend/) 
+- r/ExperiencedDevs, [Was Spec Driven Development a failure?](https://www.reddit.com/r/ExperiencedDevs/comments/1xe74cu/was_spec_driven_development_a_failure/) 
