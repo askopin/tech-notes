@@ -96,11 +96,13 @@ There is no dedicated way to share specs between repositories. In a multi-root w
 
 **Why not**: it means switching your IDE (or using its CLI) rather than adding a process to the agent you already use, model access goes only through Kiro's own credits and AWS infrastructure, and the process is heavy for small changes.
 
+> Note: I have no personal experience with Kiro, all information above is taken from public sources (including official doc)
+
 ### GitHub Spec Kit
 
 Spec Kit is an open-source toolkit: a Python CLI (`specify`) that sets up a project, plus a set of commands installed into the coding agent you already use. It supports any reasonable coding agent. Everything lives in the repository, in `.specify/`.
 
-A project starts with a constitution (`/speckit.constitution`): a file of project principles, such as test-first or simplicity, that every plan is checked against. Each feature then goes through a series of commands:
+A project starts with a constitution (`/speckit.constitution`): a file of project principles, such as test-first or "pony-tail" etc, that every plan is checked against. Each feature then goes through a series of commands:
 
 - `/speckit.specify`: what and why, with no technical choices; open questions are marked `[NEEDS CLARIFICATION]`;
 - `/speckit.clarify`: the agent asks up to five questions to resolve ambiguities;
@@ -111,7 +113,7 @@ A project starts with a constitution (`/speckit.constitution`): a file of projec
 
 Each feature gets its own folder, `specs/NNN-feature/`, with `spec.md`, `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md` and `tasks.md`. What happens to these after the feature ships is left to the team: the docs describe several options, from keeping a living spec up to date to keeping only the constitution, and none of them is the default.
 
-Spec Kit has no mechanism for sharing specs between repositories. For interfaces between components in different repositories, its docs describe contract-driven development: the providing side owns the contract and publishes it as a versioned artifact, and consumers pin a specific version. This is a convention, with no automatic synchronization behind it.
+Spec Kit has no mechanism for sharing specs between repositories. For interfaces between components in different repositories, its docs describe contract-driven development: the providing side owns the contract and publishes it as a versioned artifact, and consumers pin a specific version. This is a convention, with no automatic synchronization behind it. The relationships between the specs other than owner-consumer are not covered at all.
 
 **Why choose it**: it is agent-neutral, open source and extensible, and it has the strictest process of the three, with explicit gates and a full audit trail per feature.
 
