@@ -1,7 +1,7 @@
-title: Tech notes
+title: Anton's tech notes
 lang: en
 # For a project site (https://<user>.github.io/<repo>/) set baseurl to "/<repo>".
-baseurl: ""
+baseurl: "/tech-notes"
 
 theme: minima
 plugins:
