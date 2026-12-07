@@ -1,0 +1,57 @@
+title: Tech notes
+lang: en
+# For a project site (https://<user>.github.io/<repo>/) set baseurl to "/<repo>".
+baseurl: ""
+
+theme: minima
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+# Top menu: the two language indexes.
+header_pages:
+  - index.md
+  - ru/index.md
+
+# Repo tooling is not part of the site.
+# Files and folders starting with "_" (e.g. _drafts/<slug>/_outline.md, _drafts/_template/) are skipped by Jekyll.
+exclude:
+  - scripts/
+  - README.md
+  - CLAUDE.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor/
+
+# Language comes from the folder a post or draft lives in.
+# More specific paths win: _drafts/<slug>/ru/ is Russian, the rest of _drafts/ is English.
+defaults:
+  - scope:
+      path: "_drafts"
+      type: posts
+    values:
+      layout: post
+      lang: en
+      permalink: /:title/
+  - scope:
+      path: "_drafts/*/ru"
+      type: posts
+    values:
+      layout: post
+      lang: ru
+      permalink: /ru/:title/
+  - scope:
+      path: "_posts"
+      type: posts
+    values:
+      layout: post
+      lang: en
+      permalink: /:title/
+  - scope:
+      path: "ru/_posts"
+      type: posts
+    values:
+      layout: post
+      lang: ru
+      permalink: /ru/:title/

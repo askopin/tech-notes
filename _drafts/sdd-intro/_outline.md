@@ -1,8 +1,6 @@
 ---
 title: "What Is Spec-Driven Development? A Practical Overview"
 subtitle: "Spec → plan → tasks → implement, the three levels of spec adoption, current tooling, and where the approach falls short"
-audience: internal, technical
-status: outline
 target_words: 1250
 prompt: >
   Spec as the main artifact: spec → plan → tasks → implement.

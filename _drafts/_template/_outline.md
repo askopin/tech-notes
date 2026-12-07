@@ -1,6 +1,5 @@
 ---
 title: ""
-status: outline   # outline | draft | ready | published
 target_words: 1200
 prompt: >
   <one-paragraph brief>

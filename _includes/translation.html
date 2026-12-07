@@ -1,0 +1,4 @@
+{%- comment -%}
+  Sets `translation` to the post with the same slug in the other language, if there is one.
+{%- endcomment -%}
+{%- assign translation = site.posts | where_exp: "p", "p.slug == page.slug" | where_exp: "p", "p.lang != page.lang" | first -%}

@@ -1,7 +1,5 @@
 ---
 title: "What Is Spec-Driven Development? A Practical Overview"
-status: ready   # outline | draft | ready | published
-published_url: ""
 ---
 
 # What Is Spec-Driven Development? A Practical Overview

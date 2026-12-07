@@ -1,7 +1,5 @@
 ---
 title: "Что такое Spec-Driven Development? Практический обзор"
-status: draft   # draft | ready | published
-published_url: ""
 ---
 
 # Что такое Spec-Driven Development? Практический обзор

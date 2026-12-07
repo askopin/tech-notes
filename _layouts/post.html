@@ -1,0 +1,24 @@
+---
+layout: default
+---
+{%- include translation.html -%}
+<article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+
+  <p class="post-meta">
+    <time class="dt-published" datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">
+      {{- page.date | date: "%Y-%m-%d" -}}
+    </time>
+    {%- if translation %}
+    • <a href="{{ translation.url | relative_url }}" hreflang="{{ translation.lang }}">
+      {%- if translation.lang == "ru" -%}Русская версия{%- else -%}English version{%- endif -%}
+    </a>
+    {%- endif %}
+  </p>
+
+  {%- comment -%} The draft starts with its own "# Title", so no title header here. {%- endcomment %}
+  <div class="post-content e-content" itemprop="articleBody">
+    {{ content }}
+  </div>
+
+  <a class="u-url" href="{{ page.url | relative_url }}" hidden></a>
+</article>
