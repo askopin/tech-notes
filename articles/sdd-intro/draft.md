@@ -26,7 +26,7 @@ The core artifact of the SDD process is, as you have probably guessed, the spec,
 - **It is complete within a stated scope.** It covers edge cases, error states, empty states, concurrency and permissions, and it lists explicit non-goals.
 - **It lists the unknowns explicitly.** Values that are not fixed yet, limits to be discovered during implementation and other open points are written down, leaving no room for silent assumptions.
 - **It is well-structured.** All specs follow a strict, predictable structure, so finding anything is never an issue.
-- **It contains no redundant requirements or scenarios.** Anything already covered elsewhere, or that adds nothing to the actual behavior, is dropped.
+- **It contains no redundant requirements or scenarios.** Anything already covered elsewhere, or that adds nothing to the actual behavior, should be ruthlessly removed; otherwise duplicated requirements tend to drift apart and end up directly contradicting each other.
 - **It is traceable.** Code and tests can be traced back to the specs they touch, and specs refer to the higher-level requirements they implement.
 - **It is long-lived.** The spec stays relevant after the implementation is complete and is updated when requirements change, so it can serve as context for future changes.
 
@@ -36,11 +36,11 @@ A typical SDD cycle goes through the following steps, each producing an artifact
 
 ### 1. Specify
 
-You feed your requirements, thoughts, considerations and constraints into the agent, and together you build the spec through an iterative process: asking questions, filling gaps, resolving contradictions. At this step you care less about implementation details, architecture or tooling, and focus instead on the intent, the behavior that follows from it and the potential limitations. The agent can help you stress-test the idea and find gaps, pitfalls and edge cases.
+You feed your requirements, thoughts, considerations and constraints into the agent, and together you build the spec through an iterative process: asking questions, filling gaps, resolving contradictions. At this step you care less about implementation details, architecture or tooling, and focus instead on the intent, the behavior that follows from it and the potential limitations. The agent can help you stress-test the idea and find gaps, pitfalls and edge cases, but without human input it very often slides into garbage in, garbage out.
 
 ### 2. Plan
 
-This is where the implementation design is decided. The outcome is a design doc that lists all key decisions: architecture, tools, approaches. For this phase to succeed, the agent needs the project context, well-defined architectural standards, performance targets and other non-functional requirements. If different approaches were considered, it's good practice to write down the rationale for the choice that was made.
+This is where the implementation design is decided. The outcome is a design doc that lists all key decisions: architecture, tools, approaches. For this phase to succeed, the agent needs the project context, well-defined architectural standards, performance targets and other non-functional requirements. If different approaches were considered, it's good practice to write down the rationale for the choice that was made, so the same logic can be followed next time.
 
 ### 3. Tasks
 
@@ -48,11 +48,11 @@ The plan is broken down into granular tasks, grouped into milestones and, where 
 
 ### 4. Implement
 
-One or more implementing agents work through the tasks one by one, marking each task as done once its checks pass. It's important to tell the agent what to do when a task can't be fulfilled as written: either find a workaround and highlight it at the end, or stop and raise the alarm. The right approach depends on the team and the system. A workaround keeps the work moving but risks a silent deviation from the spec; stopping is safer but slower.
+One or more implementing agents work through the tasks one by one, marking each task as done once its checks pass. It's important to tell the agent what to do when a task can't be fulfilled as written: either find a workaround and highlight it at the end, or stop and raise the alarm. There is no silver bullet here: the right approach depends on the team and the system. A workaround keeps the work moving but risks a silent deviation from the spec; stopping is safer but slower.
 
 ### 5. Validate
 
-The result of the implementation is checked against the spec. Whenever possible, this should be done by automated tests derived directly from the specs.
+The result of the implementation is checked against the spec. Whenever possible, the chain should be as follows: the agent checks that the tests cover the behavior described in the spec, and then the tests check that the code delivers the intended behavior.
 
 ## Three levels of SDD
 
@@ -72,7 +72,7 @@ Specs are kept after the implementation is done and serve as a source of context
 
 ### Level 3 — Spec-as-source
 
-The spec is the primary source of truth. Any change starts with updating the spec, and the agent then derives the implementation from it. Tempting as it looks, this requires extreme spec coverage and a lot of tokens, and the level of detail in the spec can become unmaintainable. In my opinion, this approach is a trap: the spec effectively becomes code written in natural language, with a fuzzy and expensive compiler.
+The spec is the primary source of truth. Any change starts with updating the spec, and the agent then derives the implementation from it. Tempting as it looks, this requires extreme spec coverage and an endless amount of tokens, and the level of detail makes the spec completely unreadable and practically unmaintainable. In my opinion, this approach is a trap: the spec effectively becomes code written in natural language, with an extremely expensive and rather unstable compiler.
 
 ## Tool landscape
 
@@ -96,13 +96,13 @@ There is no dedicated way to share specs between repositories. In a multi-root w
 
 **Why not**: it means switching your IDE (or using its CLI) rather than adding a process to the agent you already use, model access goes only through Kiro's own credits and AWS infrastructure, and the process is heavy for small changes.
 
-> Note: I have no personal experience with Kiro, all information above is taken from public sources (including official doc)
+> Note: I have no personal experience with Kiro, all information above is taken from public sources (including kiro documentation)
 
 ### GitHub Spec Kit
 
 Spec Kit is an open-source toolkit: a Python CLI (`specify`) that sets up a project, plus a set of commands installed into the coding agent you already use. It supports any reasonable coding agent. Everything lives in the repository, in `.specify/`.
 
-A project starts with a constitution (`/speckit.constitution`): a file of project principles, such as test-first or "pony-tail" etc, that every plan is checked against. Each feature then goes through a series of commands:
+A project starts with a constitution (`/speckit.constitution`): a file of project principles, such as test-first, that every plan is checked against. Each feature then goes through a series of commands:
 
 - `/speckit.specify`: what and why, with no technical choices; open questions are marked `[NEEDS CLARIFICATION]`;
 - `/speckit.clarify`: the agent asks up to five questions to resolve ambiguities;
@@ -117,7 +117,7 @@ Spec Kit has no mechanism for sharing specs between repositories. For interfaces
 
 **Why choose it**: it is agent-neutral, open source and extensible, and it has the strictest process of the three, with explicit gates and a full audit trail per feature.
 
-**Why not**: it is slow, it produces a lot of text and eats a lot of tokens, and you may end up in a situation where you have more markdown than code.
+**Why not**: it is very slow, it produces a lot of text and eats a catastrophic amount of tokens, and you end up with more lines of markdown than actual code far more often than you'd like. From personal experience: on a relatively small feature, it burned the entire five-hour limit on its internal processes and still didn't finish.
 
 ### OpenSpec
 
@@ -129,11 +129,11 @@ The default OpenSpec process looks like this:
 - `/opsx:apply`: implements the code according to the spec;
 - `/opsx:archive`: archives the change, putting the spec into the `specs` folder and applying the deltas.
 
-But the flow is easy to customize, and the developers provide several built-in flows, including `/opsx:new` followed by repeated `/opsx:continue`, then `/opsx:apply` and `/opsx:archive`, which creates the artifacts one by one.
+But the flow is easy to customize, and the developers provide several built-in flows, including `/opsx:new` followed by repeated `/opsx:continue`, then `/opsx:apply` and `/opsx:archive`, which creates the artifacts one by one (with the option to run `/opsx:ff` to generate everything that is left in one pass).
 
 OpenSpec has an experimental stores mechanism to share specs between repositories: the `openspec/` folder moves into its own git repository, which several code repositories register and use, so a single change can plan work that spans repositories. Syncing is left to git: OpenSpec never clones, pulls or pushes the store itself.
 
-**Why choose it**: it keeps a single, current description of the system, which makes it a natural fit for spec-anchored development and for existing codebases, where most work modifies behavior rather than creating it from scratch. It also produces far fewer files per change than Spec Kit.
+**Why choose it**: it keeps a single, current description of the system, which makes it a natural fit for spec-anchored development and for existing codebases, where most work modifies behavior rather than creating it from scratch. It is also well suited to adopting SDD practices gradually or partially. Finally, it produces far fewer files per change than Spec Kit and keeps the size of the specs within reasonable limits (even if you keep the archive in the repository).
 
 **Why not**: although you can describe a custom flow and custom intermediate artifacts, you can't change the spec structure, introduce any kind of hierarchy into the specs, or refer from one spec to another in a reliable way.
 
@@ -145,19 +145,19 @@ OpenSpec has an experimental stores mechanism to share specs between repositorie
 - keeps the agent within bounds: it follows the agreed behavior instead of inventing it on the fly;
 - gives a basis for validation: the result can be checked against the spec end to end, not only against the unit tests the agent wrote for itself;
 - lets you use different models for different phases: a stronger one for the spec and design, a cheaper one for implementing the tasks;
-- gives the team a shared process, which makes it easier to share what works;
+- gives the team a shared understanding of how to work with agents, which evens out code quality and makes it easier to share what works;
 - allows specs to be reviewed by people unfamiliar with the code.
 
 ## Cons / criticism
 
 Some of the drawbacks are inherent to the approach and show up even when the process is followed properly:
 
-- at first glance, specs seem easier to review since they are written in natural language, but reviewing them is actually surprisingly hard;
-- bad specs are much worse than absent ones: they force agents to draw wrong conclusions;
+- at first glance, specs seem easier to review since they are written in natural language, but reviewing them is actually surprisingly hard: specs are a huge wall of monotonous text full of repeated constructs, wading through it is, without exaggeration, painful, and reading only the generated summaries seriously hurts the quality of the result;
+- bad specs are much worse than absent ones: agents draw wrong conclusions from them and spend a lot of time, tokens and user attention resolving contradictions between the code and the spec;
 - the token overhead is significant (in my measurements, about 1.5x for OpenSpec and up to 4–10x with Spec Kit);
 - natural language is ambiguous, so the agent fills the gaps on its own; a spec precise enough to leave no gaps is effectively code;
 - nothing enforces the spec: no reliable mechanism compares the change the spec describes with the change the agent actually made;
-- with no links between documents, the same decision ends up in several places, and specs start to contradict each other as they grow (rather the limitation of current tooling than approach itself).
+- with no links between documents, the same decision ends up in several places, and specs start to contradict each other as they grow (this is rather the limitation of current tooling than approach itself).
 
 Others appear when the process is used wrong:
 
@@ -169,7 +169,7 @@ Others appear when the process is used wrong:
 
 ## When to use / not
 
-With the current generation of tools, SDD works best for mid-sized projects in a monorepo. The lack of proper links between specs, of structure, and of a built-in way to incorporate other types of requirements makes it hard to use current SDD practices efficiently at a really large enterprise scale. For smaller projects, a code-as-documentation approach plus a set of design and architecture docs is usually enough, and the SDD overhead isn't worth paying.
+With the current generation of tools, SDD works best for mid-sized projects in a monorepo. The lack of proper links between specs, of structure, and of a built-in way to incorporate other types of requirements makes it hard to use current SDD practices efficiently at a really large enterprise scale. For smaller projects, a code-as-documentation approach plus a set of design and architecture docs is usually enough, and in my opinion the SDD overhead isn't worth paying.
 
 Whatever the size, using SDD efficiently requires a significant level of team discipline: specs need maintenance, and they have to be reviewed even when their readability is far from perfect.
 
