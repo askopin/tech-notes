@@ -69,8 +69,8 @@ Migration goes step by step. First, record the current behavior with tests, as m
 ## Git and diffs
 
 <!--
-- Why give each task its own branch?
-- How do small commits work as checkpoints and rollback points?
+- Why give each task its own branch? mention worktrees. add a note for some wrappers to copy gitignored local files eg .env
+- How do small commits work as checkpoints and rollback points? mention agent memory, if there are any first party article on such checkpoints?
 - Why is the diff the main thing to review?
 - How do git log and git blame give the agent context about why the code is the way it is?
 - Add a sidenote about huge monorepos
