@@ -22,7 +22,7 @@ Everything else the agent has to find on its own, and it does that mostly by nam
 
 The harness matters too: advanced harnesses give the model more relevant context than minimalistic ones, for example through language server (LSP) integration, covered in the next section.
 
-Some context lives outside the repository, for example checkouts of other repositories the code depends on. Their paths differ from machine to machine, so they don't belong in the shared instruction file. You can describe such dependencies in a local file that is not committed (e.g. list it in `.gitignore` if the file is part of the team convention, or in `.git/info/exclude` otherwise).
+> Note: Some context lives outside the repository, for example checkouts of other repositories the code depends on. Their paths differ from machine to machine, so they don't belong in the shared instruction file. You can describe such dependencies in a local file that is not committed (e.g. list it in `.gitignore` if the file is part of the team convention, or in `.git/info/exclude` otherwise).
 
 
 ## Finding the relevant code
@@ -37,25 +37,20 @@ Grep finds text, not meaning. Search for a method called `save` and you get ever
 
 Tests help as well. They show the calling patterns, the required dependencies and the possible inputs, and usually describe the expected behavior in plain language, at least in the test name. Grep for a domain word like `refund` returns dozens of matches, and a test named `test_refund_rejected_after_30_days` tells the agent which one it's after; running that test with coverage shows the exact path through the code. One caveat: heavy mocking hides real dependencies and adds layers of indirection the agent has to resolve, so integration tests with minimal mocking are more useful here.
 
-For long research tasks, such as tracing a feature across a large codebase, the search can go to a separate subagent running a cheaper and faster model. It reads as much as it needs in its own context and returns only the relevant files and lines, so the main agent's context stays small. Cognition describes this approach in [SWE-grep](https://cognition.com/blog/swe-grep).
+> Note: For long research tasks, such as tracing a feature across a large codebase, the search can go to a separate subagent running a cheaper and faster model. It reads as much as it needs in its own context and returns only the relevant files and lines, so the main agent's context stays small. Cognition describes this approach in [SWE-grep](https://cognition.com/blog/swe-grep).
 
 ## Legacy code
 
-<!--
-- What makes legacy code harder for an agent?
-- how to prevent agent from copying legacy practices
-- How do you change code that has few or no tests?
-- Why keep the existing style instead of rewriting?
-- How small should the steps be?
--->
-- isolate legacy code, if needs to co-exist with the modern one, don't mix the paths, use folder-local agents.md to give the context about legacy
-- for the large repos with unobvious naming patterns a lightweight markdown file at the repo root listing each top-level folder with a one-line description of what lives there gives agent a table of context refer https://code.claude.com/docs/en/large-codebases
-- briefly describe step by step migration: fix current behvior with extensive tests (caveats about untestable code), replace parts, temporary compatibility interfaces, wrappers and stubs
-- codebases with hundreds of thousands of folders and millions of files, or legacy systems on non-git version control could require very specific instruction deep planning and more interaction with human in general
+Legacy code is where the agent's habit of following existing code hurts the most: it sees an old pattern repeated across hundreds of files and multiplies it into hundreds more.
 
-use insights from ttps://claude.com/resources/articles/how-ai-helps-break-cost-barrier-cobol-modernization reference it as an example instruction
+If legacy code has to coexist with modern code, keep them isolated in the file system. Don't mix the two in the same folders, and put a folder-local AGENTS.md into the legacy folder that explains how to treat the code inside. The agent gets this context only when it works in that folder.
 
+Old repositories sometimes have names that tell little about what's inside or a huge files (some times over a hundred thousands lines). For such cases an explicit code map in form of the lightweight markdown file could be used: put it into the repo root and ask agent to describe project structure: file names with description of what's inside, for huge files with meaningless method names even line numbers often make sense. In my opinion, best approach to such files is to not edit them at all and just duplicate content when needed, at most comment out some lines if code interference can not be supressed by other means.
+See [Anthropic article](https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start) for more details.
 
+Migration goes step by step. First, record the current behavior with tests, as many as practical. Some code can't be tested as it is, because of global state, hard-wired I/O or dependencies on external systems; then the tests move one level up and compare the outputs of the whole module or process instead of single functions. Then replace one part at a time, keeping the rest working through temporary compatibility interfaces, wrappers and stubs, and remove them once the migration is done. Anthropic's [article on COBOL modernization](https://claude.com/resources/articles/how-ai-helps-break-cost-barrier-cobol-modernization) is a good example of this process with an agent: the agent maps the code and its dependencies, suggests priorities and designs tests that check the new code produces the same outputs as the old one, while people decide what to migrate first and whether the tests are sufficient.
+
+> Note: Codebases with hundreds of thousands of folders and millions of files, exotic languages, or legacy systems on version control other than Git, are harder still. They need very specific instructions, deeper planning and, in general, more interaction with a person.
 
 ## The Plan → Code → Review loop
 
