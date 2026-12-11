@@ -33,20 +33,13 @@ The second is agentic search, which is what Claude Code does: "Claude Code navig
 
 A [much-discussed May 2026 study](https://arxiv.org/abs/2605.15184), "Is Grep All You Need?", gives a second opinion. Its authors compared grep and vector retrieval in Claude Code, Codex, Gemini CLI and a harness of their own. Grep was usually more accurate when search results went straight into the context, but when the results were delivered as files, vector retrieval won in half of the cases. The benchmark is question answering over long chat histories rather than code, so the question is still open for codebases.
 
-Grep finds text, not meaning. LSP integration, mentioned above, closes part of the gap: the agent follows definitions and references the same way a developer does in the IDE. Some agents can also plug into the IDE itself. The Claude Code extensions for VS Code and JetBrains, for example, see which file you have open and what you've selected, and read the IDE's diagnostics; the Codex extension for VS Code also picks up open files and selected code. So you can point at the code instead of explaining where it is.
+Grep finds text, not meaning. Search for a method called `save` and you get every `save` in the project, plus comments and log messages; a method that is only called through an interface or a renamed import doesn't show up at all. LSP integration, mentioned above, closes part of this gap. The language server knows the code the way the compiler does, so the agent can jump to a definition, list all references to a symbol, see the call hierarchy or find every implementation of an interface, and after an edit it gets the type errors right away instead of on the next build. This works best in statically typed languages; in Python or JavaScript the server has less to go on and misses dynamic calls.
 
-Tests help as well. They show the calling patterns, the required dependencies and the possible inputs, and usually describe the expected behavior in plain language, at least in the form of the test name.
+Some agents can also plug into the IDE itself. The Claude Code extensions for VS Code and JetBrains, for example, see which file you have open and what you've selected, and read the IDE's diagnostics; the Codex extension for VS Code also picks up open files and selected code. So you can point at the code instead of explaining where it is.
+
+Tests help as well. They show the calling patterns, the required dependencies and the possible inputs, and usually describe the expected behavior in plain language, at least in the form of the test name. That makes them a good entry point for the search: grep for a domain word like `refund` returns dozens of matches, and a test named `test_refund_rejected_after_30_days` tells the agent which of them is the behavior it's after and leads to the code it covers. Running a single test, with coverage or a debugger, shows the exact path it takes through the code. One caveat: heavy mocking hides real dependencies, adding more steps of indirection requiring agent to reolve the interfaces and calll other tests, so integration tests with minimum mocks could be useful here.
 
 For long research tasks, such as tracing a feature across a large codebase, the search can go to a separate subagent running a cheaper and faster model. It reads as much as it needs in its own context and returns only the relevant files and lines, so the main agent's context stays small. Cognition describes this approach in [SWE-grep](https://cognition.com/blog/swe-grep).
-
-## Assessing the impact of a change
-
-<!--
-- What can a change affect beyond the lines that are edited?
-- How does the agent find callers, shared modules and other dependents?
-- Which non-code parts (config, data, migrations, public API) need checking?
-- What should the agent report before it starts editing?
--->
 
 ## Legacy code
 
@@ -67,6 +60,8 @@ For long research tasks, such as tracing a feature across a large codebase, the 
 <!--
 - What does each step produce?
 - What should a plan contain, and why is it the cheapest place to catch a mistake?
+- Which non-code parts (config, data, migrations, public API) should the plan check?
+- What should the agent report about the impact of a change before it starts editing?
 - How is the code checked against the approved plan?
 - When should you go back to the plan instead of patching the code?
 - What does the loop look like on one small example task?
