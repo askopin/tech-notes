@@ -48,9 +48,13 @@ For long research tasks, such as tracing a feature across a large codebase, the 
 - Why keep the existing style instead of rewriting?
 - How small should the steps be?
 -->
-
+- isolate legacy code, if needs to co-exist with the modern one, don't mix the paths, use folder-local agents.md to give the context about legacy
 - for the large repos with unobvious naming patterns a lightweight markdown file at the repo root listing each top-level folder with a one-line description of what lives there gives agent a table of context refer https://code.claude.com/docs/en/large-codebases
-- codebases with hundreds of thousands of folders and millions of files, or legacy systems on non-git version control break the agent ttps://claude.com/resources/articles/how-ai-helps-break-cost-barrier-cobol-modernization
+- briefly describe step by step migration: fix current behvior with extensive tests (caveats about untestable code), replace parts, temporary compatibility interfaces, wrappers and stubs
+- codebases with hundreds of thousands of folders and millions of files, or legacy systems on non-git version control could require very specific instruction deep planning and more interaction with human in general
+
+use insights from ttps://claude.com/resources/articles/how-ai-helps-break-cost-barrier-cobol-modernization reference it as an example instruction
+
 
 
 ## The Plan → Code → Review loop
