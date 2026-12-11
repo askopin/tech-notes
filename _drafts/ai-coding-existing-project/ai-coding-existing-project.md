@@ -27,12 +27,17 @@ Some context lives outside the repository, for example checkouts of other reposi
 
 ## Finding the relevant code
 
-- mention existence of RAG-powered tool for codebase index give examples
-- RAG-powered AI coding tools are unreliable since they tend to return stale data (reference to https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start https://arxiv.org/html/2605.15184v1)
-cite "Claude Code navigates a codebase the way a software engineer would: it traverses the file system, reads files, uses grep to find exactly what it needs, and follows references across the codebase" here from (https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start https://arxiv.org/html/2605.15184v1)
-- a note on LSP integration, mb some ide integrations
-- for long research tasks a separate subagents with cheaper model works
-- How good do tests help to understand how code is used
+There are two ways to find code in a repository. The first is an index: tools such as [GitHub Copilot](https://docs.github.com/en/copilot/concepts/context/repository-indexing), [Augment Code](https://docs.augmentcode.com/context-services/context-connectors/how-it-works) and [JetBrains AI Assistant](https://www.jetbrains.com/help/air/context-indexing.html) build a semantic index of the codebase and retrieve the relevant chunks at query time (RAG).
+
+The second is agentic search, which is what Claude Code does: "Claude Code navigates a codebase the way a software engineer would: it traverses the file system, reads files, uses grep to find exactly what it needs, and follows references across the codebase." [Anthropic argues](https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start) that this makes RAG-powered tools less reliable: the index reflects the code as it was some time ago, so retrieval can return a function that has since been renamed. Agentic search always reads the files as they are now.
+
+A [much-discussed May 2026 study](https://arxiv.org/abs/2605.15184), "Is Grep All You Need?", gives a second opinion. Its authors compared grep and vector retrieval in Claude Code, Codex, Gemini CLI and a harness of their own. Grep was usually more accurate when search results went straight into the context, but when the results were delivered as files, vector retrieval won in half of the cases. The benchmark is question answering over long chat histories rather than code, so the question is still open for codebases.
+
+Grep finds text, not meaning. LSP integration, mentioned above, closes part of the gap: the agent follows definitions and references the same way a developer does in the IDE. Some agents can also plug into the IDE itself. The Claude Code extensions for VS Code and JetBrains, for example, see which file you have open and what you've selected, and read the IDE's diagnostics; the Codex extension for VS Code also picks up open files and selected code. So you can point at the code instead of explaining where it is.
+
+Tests help as well. They show the calling patterns, the required dependencies and the possible inputs, and usually describe the expected behavior in plain language, at least in the form of the test name.
+
+For long research tasks, such as tracing a feature across a large codebase, the search can go to a separate subagent running a cheaper and faster model. It reads as much as it needs in its own context and returns only the relevant files and lines, so the main agent's context stays small. Cognition describes this approach in [SWE-grep](https://cognition.com/blog/swe-grep).
 
 ## Assessing the impact of a change
 
@@ -53,7 +58,9 @@ cite "Claude Code navigates a codebase the way a software engineer would: it tra
 - How small should the steps be?
 -->
 
-- for the large repos with unobvious naming patterns a lightweight markdown file at the repo root listing each top-level folder with a one-line description of what lives there gives agent a table of context
+- for the large repos with unobvious naming patterns a lightweight markdown file at the repo root listing each top-level folder with a one-line description of what lives there gives agent a table of context refer https://code.claude.com/docs/en/large-codebases
+- codebases with hundreds of thousands of folders and millions of files, or legacy systems on non-git version control break the agent ttps://claude.com/resources/articles/how-ai-helps-break-cost-barrier-cobol-modernization
+
 
 ## The Plan → Code → Review loop
 
