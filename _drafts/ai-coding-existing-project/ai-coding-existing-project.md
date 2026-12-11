@@ -1,0 +1,86 @@
+---
+title: "AI Coding Workflow: Working with an Existing Project"
+---
+
+# AI Coding Workflow: Working with an Existing Project
+
+## The problem: existing code vs a new project
+
+<!--
+- How is working in an existing codebase different from starting a new project?
+- What does the agent not know when it starts?
+- Why does a change have to fit what is already there?
+- What does the rest of the article cover?
+-->
+
+## How the agent learns the repository
+
+<!--
+- What does the agent read first, and why in that order?
+- What can project docs and instruction files for agents tell it?
+- How does it learn the project's conventions from existing code?
+- Why can't it read the whole repository, and how does that shape exploration?
+-->
+
+## Finding the relevant code
+
+<!--
+- How does the agent get from a task description to the files that matter?
+- When does text search work, and when is symbol or reference search better?
+- How does it follow the call chain from an entry point?
+- How do tests help to understand how code is used?
+- What can the person give the agent to speed up the search?
+-->
+
+## Assessing the impact of a change
+
+<!--
+- What can a change affect beyond the lines that are edited?
+- How does the agent find callers, shared modules and other dependents?
+- Which non-code parts (config, data, migrations, public API) need checking?
+- What should the agent report before it starts editing?
+-->
+
+## Legacy code
+
+<!--
+- What makes legacy code harder for an agent?
+- How do you change code that has few or no tests?
+- Why keep the existing style instead of rewriting?
+- How small should the steps be?
+-->
+
+## Tasks across several files
+
+<!--
+- How do you split a multi-file change into steps?
+- In what order should files be changed?
+- How do you keep files consistent with each other during the change?
+- How do you check each step before moving on?
+-->
+
+## The Plan → Code → Review loop
+
+<!--
+- What does each step produce?
+- What should a plan contain, and why is it the cheapest place to catch a mistake?
+- How is the code checked against the approved plan?
+- When should you go back to the plan instead of patching the code?
+- What does the loop look like on one small example task?
+-->
+
+## Git and diffs
+
+<!--
+- Why give each task its own branch?
+- How do small commits work as checkpoints and rollback points?
+- Why is the diff the main thing to review?
+- How do git log and git blame give the agent context about why the code is the way it is?
+-->
+
+## Conclusion
+
+<!--
+- What are the main points to take away?
+- What should the reader try next?
+-->

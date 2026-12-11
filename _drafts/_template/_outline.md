@@ -9,7 +9,7 @@ prompt: >
 
 | # | Section | Words | Purpose |
 |---|---------|------:|---------|
-| 0 | Title + subtitle | ~20 | |
+| 0 | Title | ~10 | |
 | 1 | Hook | | |
 | 2 | | | |
 |   | **Total** | | |
