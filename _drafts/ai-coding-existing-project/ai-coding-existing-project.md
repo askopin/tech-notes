@@ -54,17 +54,17 @@ Migration goes step by step. First, record the current behavior with tests, as m
 
 ## The Plan → Code → Review loop
 
-<!--
-- What does each step produce?
-- What should a plan contain, and why is it the cheapest place to catch a mistake?
-- Which non-code parts (config, data, migrations, public API) should the plan check?
-- What should the agent report about the impact of a change before it starts editing?
-- How is the code checked against the approved plan?
-- When should you go back to the plan instead of patching the code?
-- What does the loop look like on one small example task?
-- how to prevent endless looping, when to stop
-- some benchmarks if there are any availbale
--->
+For anything bigger than a one-line fix, the work goes in a loop: plan, code, review. It is a lighter version of the workflow described in the [previous article on spec-driven development]({{ site.baseurl }}/sdd-intro/): there is no long-lived spec, just a plan for the task at hand.
+
+**Plan.** The agent explores the code and writes down what it is going to do: which files it will change, how, and what else the change affects. That includes callers and the tests that cover them, but also the parts search doesn't show: configuration, data and migrations, public APIs that other teams depend on. Risks and open questions go at the end. The plan is the cheapest place to catch a mistake: reading half a page takes a couple of minutes, while finding the same wrong turn in a finished diff takes much longer, and fixing it means throwing work away. Many harnesses have a dedicated plan mode, in which the agent can read the code but not edit it.
+
+**Code.** The agent implements the approved plan, building and running the tests as it goes. If something doesn't work out as planned, it should stop and say so instead of quietly changing the approach.
+
+**Review.** The result is checked against the plan: did the agent change what it said it would change, and only that? The diff and the test results are the main inputs here; more on this in the next section.
+
+The steps split well between subagents. A large plan can be divided into tasks, each going to a separate subagent with a fresh context, so no single context gets overloaded with everything the work touched. The reviewer should be a separate agent too, with no access to the implementer's context: a long session already suffers from context rot, and the agent that made a decision is biased towards it, especially when the decision was never written down. The plan is also worth reviewing the same way, by an agent that didn't write it. The steps need different models as well: planning, like the Specify and Plan steps in [SDD]({{ site.baseurl }}/sdd-intro/), needs a heavier model, while the implementation of a well-written plan can often go to a cheaper one.
+
+If the review finds a problem with the approach rather than with the details, go back to the plan. Patching the code instead usually ends in a loop where every fix breaks something else. The same goes for the agent itself: when it tries the same fix for the third time, or the tests keep failing for the same reason, it's time to stop, revisit the plan and bring in a person. Clear completion criteria in the plan, such as which tests have to pass, tell the agent when it is done, but not when it should stop and ask. That needs explicit guardrails, written into the instructions or the plan: a limit on attempts, any deviation from the approved plan, changes outside the planned files, touching risky areas such as migrations, public APIs or security-related code, and editing a test to make it pass. Whatever must never happen without a person, such as running destructive commands, is better enforced by the harness through permissions than left to the agent's judgment.
 
 ## Git and diffs
 
