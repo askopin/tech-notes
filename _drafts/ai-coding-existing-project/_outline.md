@@ -18,8 +18,7 @@ prompt: >
 | 4 | Legacy code | 200 | What makes legacy harder: few or no tests, implicit conventions, dead code, outdated docs. How to keep the agent from copying legacy practices. Practices: tests that record current behaviour before changing it, small steps, keeping the existing style instead of rewriting. |
 | 5 | The Plan → Code → Review loop | 280 | What each step produces and where the person checks it: the plan (files to change, approach, impact on other code and on non-code parts such as config, data, migrations and public API, risks) is the cheapest place to catch a wrong direction; code is written against the approved plan; review compares the result with the plan. When to go back to the plan instead of patching the code. How to prevent endless looping and when to stop. Benchmarks if available. Illustrated with one small example task. |
 | 6 | Git and diffs | 220 | A branch per task, small commits as checkpoints and rollback points, the diff as the main review surface, `git log` and `git blame` as a source of context about why the code is the way it is. Sidenote: huge monorepos. |
-| 7 | Conclusion | 90 | A short summary and a suggested next step for the reader. |
-|   | **Total** | **~1,390** | Within the 1,200–2,000 range. |
+|   | **Total** | **~1,300** | Within the 1,200–2,000 range. |
 
 ## Notes
 - Sections 2–3 (exploration) and 5 (the loop) are the core.

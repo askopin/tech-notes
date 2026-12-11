@@ -81,10 +81,3 @@ In a monorepo with millions of files, grep over the whole tree is slow and retur
 [Anthropic's docs](https://code.claude.com/docs/en/large-codebases) list the basics. Exclude the parts you don't work on, such as generated code, vendored dependencies and other teams' folders, from the agent's search. Start the session in the subdirectory you work in, not at the repository root; the agent still reads the instruction files up the tree. A worktree checks out the whole repository by default; in a large one, the `worktree.sparsePaths` setting limits it to the directories you need.
 
 Big companies add two things. [Meta](https://engineering.fb.com/2026/04/06/developer-tools/how-meta-used-ai-to-map-tribal-knowledge-in-large-scale-data-pipelines/) keeps small context files, about 1K tokens each, per area of the code. Stripe, Uber and LinkedIn give the agent code search as a tool: usually a custom-built index exposed through a CLI or MCP.
-
-## Conclusion
-
-<!--
-- What are the main points to take away?
-- What should the reader try next?
--->
