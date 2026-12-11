@@ -6,17 +6,17 @@ title: "AI Coding Workflow: Working with an Existing Project"
 
 ## The problem: existing code vs a new project
 
-<!--
-- How is working in an existing codebase different from starting a new project?
-- What does the agent not know when it starts?
-- Why does a change have to fit what is already there?
-- What does the rest of the article cover?
--->
+Most of the random vibe-coding examples start from an empty folder and a prompt that tells to build an app that ~makes n thousand dollars per month~ makes customer happy, agent spins its gears for while and produces near perfect result. Real work rarely looks like that. The code already exists, written by different people (or agents) over several years, and the task is to change it: add a feature, fix a bug, improve preformance.
+
+Each agent session starts with no knowledge of the code. Agent has no idea where things live, which conventions the team follows, which parts are fragile or why the code looks the way it does. Its output can't be judged on its own either: a change is correct only if it fits the code around it and doesn't break what depends on it.
+
+So, lets take quick look on how to give agent information it needs to successfully finish the task, not consume a monthky budget of a small country in tokens, and not die of old age while it's trying to digest the request.
 
 ## How the agent learns the repository
 
 <!--
-- What does the agent read first, and why in that order?
+- What does the agent read first, and why in that order? is there any difference between models/harnesses
+- does it make sense to delegate search to weaker model or cross agent interaction overhead is too big
 - What can project docs and instruction files for agents tell it?
 - some best practices on how to provide a project structure hints, so agent is more efficient
 - mb something on code structure across files, is there any language specific stuff
