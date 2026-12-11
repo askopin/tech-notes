@@ -53,3 +53,24 @@ Sorted by relevance. Mostly for section 2; the number in brackets says which sec
 ### Background: general context engineering
 - Effective context engineering for AI agents. Anthropic, Sep 2025. https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents — context as a limited budget; instruction file up front, then just-in-time search; compaction; exploration subagents. [2, 3]
 - Context Rot. Chroma, Jul 2025, *dated* (GPT-4.1, Claude 4, Gemini 2.5). https://www.trychroma.com/research/context-rot — quality drops as input grows; near-duplicate distractors hurt. Vendor of a vector DB. [2]
+
+### Git: branches, worktrees, commits
+1. Run parallel sessions with worktrees. Anthropic docs. https://code.claude.com/docs/en/worktrees — `--worktree`, `.worktreeinclude` copies gitignored files such as `.env`. [6]
+2. Worktrees. OpenAI Codex docs. https://learn.chatgpt.com/docs/environments/git-worktrees — Codex also reads `.worktreeinclude`; setup scripts on worktree creation. [6]
+3. Conductor docs, Files to copy. https://www.conductor.build/docs/reference/files-to-copy — worktree per task, copies `.env*` by default, honors `.worktreeinclude`. [6]
+4. Worktrunk. https://worktrunk.dev/step/ — worktree CLI for parallel agents; `copy-ignored`, setup hooks. [6]
+5. Herdr. https://herdr.dev — terminal multiplexer that shows agent state per pane; no built-in worktree management. [6]
+6. Extend Claude with skills. Anthropic docs. https://code.claude.com/docs/en/skills — `SKILL.md` as a place for instructions; Agent Skills standard. [6]
+7. Checkpointing. Anthropic docs. https://code.claude.com/docs/en/checkpointing — checkpoints miss Bash changes, expire after ~30 days, "not a replacement for version control". [6]
+8. Effective harnesses for long-running agents. Anthropic, Nov 2025. https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents — progress file + git log as memory between sessions; commit at the end of each session. [6]
+9. What Makes a Good Commit Message? Tian et al., ICSE 2022. https://arxiv.org/abs/2202.02974 — good = what + why; ~44% of 1,597 messages could be improved; missing why 28% vs missing what 12%; links to issues counted as why. Five Java projects only. [6]
+10. Lore. Stetsenko, Mar 2026. https://arxiv.org/abs/2603.15566 — commits record changes, not reasoning; structured trailers for the why. Abstract only. [6]
+
+### Monorepos at big companies (sidenote)
+1. Minions, Part 2. Stripe, Feb 2026. https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2 — rule files scoped to subdirectories, global rules rare; prewarmed devbox; tools over MCP. [6]
+2. Background coding agents: context engineering (Honk, Part 2). Spotify, Nov 2025. https://engineering.atspotify.com/2025/11/context-engineering-background-coding-agents-part-2 — no search tools, static prompts; migrations. [6]
+3. How Meta used AI to map tribal knowledge in large-scale data pipelines. Meta, Apr 2026. https://engineering.fb.com/2026/04/06/developer-tools/how-meta-used-ai-to-map-tribal-knowledge-in-large-scale-data-pipelines/ — ~1K-token context files, "compass, not encyclopedia"; one codebase, small test. [6]
+4. Introducing Nova. Dropbox, May 2026. https://dropbox.tech/machine-learning/introducing-nova-our-internal-platform-for-coding-agents — sandbox per session on a monorepo snapshot; local AGENTS.md; Bazel validation. [6]
+5. Efficient software factory. Uber, Aug 2026. https://www.uber.com/blog/efficient-software-factory/ — MCP gateway, tool search, context graph. [6]
+6. Contextual agent playbooks. LinkedIn, QCon AI, Sep 2026. https://infoq.com/presentations/linkedin-context-engineering — code search over ~1,000 repos as an MCP tool. [6]
+7. How is Google using AI for internal code migrations? Google, Jan 2025. https://arxiv.org/abs/2501.06972 — Code Search + Kythe to find locations, build and tests to validate; migrations. [6]

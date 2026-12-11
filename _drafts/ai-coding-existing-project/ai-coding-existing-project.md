@@ -68,18 +68,17 @@ If the review finds a problem with the approach rather than with the details, go
 
 ## Git and diffs
 
-<!--
-- Why give each task its own branch? mention worktrees. add a note for some wrappers to copy gitignored local files eg .env
-- How do small commits work as checkpoints and rollback points? mention agent memory, if there are any first party article on such checkpoints?
-- Why is the diff the main thing to review?
-- How do git log and git blame give the agent context about why the code is the way it is?
-- Add a sidenote about huge monorepos
--->
+Give each task its own branch. The diff against the base branch then shows exactly what the agent changed, whatever it says it changed, and it is the main input for the review. If the approach turns out wrong, the branch is thrown away without touching anything else. To run several agents in parallel, give each branch its own git worktree: a separate working directory on top of the same repository, so the agents don't overwrite each other's files. Claude Code starts a session in a new worktree with the [`--worktree` flag](https://code.claude.com/docs/en/worktrees), and Codex has a similar feature. Tools such as Conductor and Worktrunk create a worktree per task and clean up after it, and a terminal multiplexer such as Herdr shows which of the parallel agents is working and which is waiting for input. One catch: a new worktree contains only tracked files, so local files such as `.env` are missing. Claude Code, Codex and Conductor copy the gitignored files listed in `.worktreeinclude`; other tools run a setup script. Team conventions for branch names and the base branch can go into the instruction file or a skill, so the agent follows them without being reminded.
+
+Small commits work as checkpoints. Agents have their own undo: Claude Code, for example, saves a checkpoint on every prompt and can rewind the code to it. But such checkpoints are local and temporary, miss changes made through shell commands, and, as the docs themselves say, are not a replacement for version control. A commit after each working step gives a rollback point that outlives the session. Commits also work as memory between sessions: in Anthropic's [harness for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents), each session starts by reading a progress file and the git log, and ends with a commit and an update to the progress file. The intermediate commits can be squashed before the merge.
+
+`git log` and `git blame` can tell the agent why the code is the way it is, but only if the commit messages say it. [Tian et al.](https://arxiv.org/abs/2202.02974) define a good commit message as one that explains what was changed and why. In about 1,600 commits from five open-source Java projects, around 44% of the messages could be improved. The most common gap was a missing why (28% on average), twice as common as a missing what (12%). The why can describe the issue (an error scenario was the most frequent single type), the requirement behind the change, or its objective. The authors count a link to an issue or a pull request as a why too, though links can go stale, and the agent may have no access to the tracker. Agent-written messages share the same weakness: the agent sees the diff and describes what changed, but it can only guess the why unless it was there when the decision was made. So the commit message is best written in the same session as the change, with the reasons taken from the plan and the discussion rather than reconstructed from the diff.
+
 ### Huge monorepos
-- refer to https://code.claude.com/docs/en/large-codebases
-- ignore files you not work with
-- Initializing in subdirectories, not at the repo root. agent still can read relevant data up the tree
-- The --worktree flag starts a session in a new git worktree so changes stay isolated from your main checkout. By default it checks out the entire repository. In a large repository use  the worktree.sparsePaths to  check out only the directories you need
+
+[Anthropic's docs](https://code.claude.com/docs/en/large-codebases) list the basics. Exclude the parts you don't work on, such as generated code, vendored dependencies and other teams' folders, from the agent's search. Start the session in the subdirectory you work in, not at the repository root; the agent still reads the instruction files up the tree. A worktree checks out the whole repository by default; in a large one, the `worktree.sparsePaths` setting limits it to the directories you need.
+
+Companies running agents on their own monorepos do much the same. [Stripe's agents](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2) pick up rule files scoped to subdirectories as they move through the tree, and global rules are kept rare. Meta generated small context files, about 1K tokens each, per area of the code, "compass, not encyclopedia", loaded only when relevant. Most give each session a sandboxed copy of the repository and check the result with the existing build system (Bazel at Stripe, Dropbox and Google). They differ in how the agent finds code: Stripe, Uber and LinkedIn give it code search as a tool, while [Spotify's migration agent](https://engineering.atspotify.com/2025/11/context-engineering-background-coding-agents-part-2) gets no search at all and receives the relevant context up front in the prompt.
 
 ## Conclusion
 
