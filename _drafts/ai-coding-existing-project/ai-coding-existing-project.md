@@ -14,6 +14,14 @@ So, let's take a quick look at how to give the agent the information it needs to
 
 ## How the agent learns the repository
 
+- brief description on context size, context rot, mention that bigger context costs, compare with ide that builds and persists index
+- file names matter!
+- good folders struture/file names make agent search more efficient
+- first that agent loads is agents.md(claude.md). so it should contain enough high level info to navigate the repo. such files could be layered: root file for the big picture, subdirectory files for local conventions
+- harness matters! more advanced harnesses are better in providing relevant context to the model rather than minimalistic ones
+- a note on LSP integration with harness
+- how to make local pointers to external machine-specific paths (eg checkouts of other repos) preferably some generic description, not claude specific
+
 <!--
 - What does the agent read first, and why in that order? is there any difference between models/harnesses
 - does it make sense to delegate search to weaker model or cross agent interaction overhead is too big
@@ -23,11 +31,15 @@ So, let's take a quick look at how to give the agent the information it needs to
 - How does it learn the project's conventions from existing code?
 - Why can't it read the whole repository, and how does that shape exploration?
 - Add a sidenote about cross-repo dependencies and external documentation
-- Add a sidenote about huge monorepos
 -->
 
 ## Finding the relevant code
 
+- mention existence of RAG-powered tool for codebase index give examples
+- RAG-powered AI coding tools are unreliable since they tend to return stale data (reference to https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start https://arxiv.org/html/2605.15184v1)
+cite "Claude Code navigates a codebase the way a software engineer would: it traverses the file system, reads files, uses grep to find exactly what it needs, and follows references across the codebase" here from (https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start https://arxiv.org/html/2605.15184v1)
+- a note on LSP integration, mb some ide integrations
+- for long research tasks a separate subagents with cheaper model works
 <!--
 - How does the agent get from a task description to the files that matter?
 - When does text search work, and when is symbol or reference search better?
@@ -57,6 +69,8 @@ So, let's take a quick look at how to give the agent the information it needs to
 - How small should the steps be?
 -->
 
+- for the large repos with unobvious naming patterns a lightweight markdown file at the repo root listing each top-level folder with a one-line description of what lives there gives agent a table of context
+
 ## The Plan → Code → Review loop
 
 <!--
@@ -78,6 +92,11 @@ So, let's take a quick look at how to give the agent the information it needs to
 - How do git log and git blame give the agent context about why the code is the way it is?
 - Add a sidenote about huge monorepos
 -->
+### Huge monorepos
+- refer to https://code.claude.com/docs/en/large-codebases
+- ignore files you not work with
+- Initializing in subdirectories, not at the repo root. agent still can read relevant data up the tree
+- The --worktree flag starts a session in a new git worktree so changes stay isolated from your main checkout. By default it checks out the entire repository. In a large repository use  the worktree.sparsePaths to  check out only the directories you need
 
 ## Conclusion
 
