@@ -6,11 +6,11 @@ title: "AI Coding Workflow: Working with an Existing Project"
 
 ## The problem: existing code vs a new project
 
-Most of the random vibe-coding examples start from an empty folder and a prompt that tells to build an app that ~makes n thousand dollars per month~ makes customer happy, agent spins its gears for while and produces near perfect result. Real work rarely looks like that. The code already exists, written by different people (or agents) over several years, and the task is to change it: add a feature, fix a bug, improve preformance.
+Most random vibe-coding examples start from an empty folder and a prompt telling the agent to build an app that ~~makes N thousand dollars per month~~ makes customers happy. The agent spins its gears for a while and produces a near-perfect result. Real work rarely looks like that. The code already exists, written by different people (or agents) over several years, and the task is to change it: add a feature, fix a bug, improve performance.
 
-Each agent session starts with no knowledge of the code. Agent has no idea where things live, which conventions the team follows, which parts are fragile or why the code looks the way it does. Its output can't be judged on its own either: a change is correct only if it fits the code around it and doesn't break what depends on it.
+Each agent session starts with no knowledge of the code. The agent has no idea where things live, which conventions the team follows, which parts are fragile or why the code looks the way it does. Its output can't be judged on its own either: a change is correct only if it fits the code around it and doesn't break what depends on it.
 
-So, lets take quick look on how to give agent information it needs to successfully finish the task, not consume a monthky budget of a small country in tokens, and not die of old age while it's trying to digest the request.
+So, let's take a quick look at how to give the agent the information it needs to successfully finish the task without consuming a small country's monthly budget in tokens, and without dying of old age while it's trying to digest the request.
 
 ## How the agent learns the repository
 
