@@ -14,24 +14,16 @@ So, let's take a quick look at how to give the agent the information it needs to
 
 ## How the agent learns the repository
 
-- brief description on context size, context rot, mention that bigger context costs, compare with ide that builds and persists index
-- file names matter!
-- good folders struture/file names make agent search more efficient
-- first that agent loads is agents.md(claude.md). so it should contain enough high level info to navigate the repo. such files could be layered: root file for the big picture, subdirectory files for local conventions
-- harness matters! more advanced harnesses are better in providing relevant context to the model rather than minimalistic ones
-- a note on LSP integration with harness
-- how to make local pointers to external machine-specific paths (eg checkouts of other repos) preferably some generic description, not claude specific
+A model can only work with what fits into its context window. A bigger context costs more: each and every byte the agent reads is paid for in tokens, and the bill grows with every turn. And money is not the only issue: the more text the context holds, the worse the model recalls what is in it. This lowers the quality of the result and makes the bill grow even faster. The effect is known as context rot. So the agent can't simply load the whole repository, and unlike an IDE, which builds an index once and keeps it between sessions, it starts each session from scratch.
 
-<!--
-- What does the agent read first, and why in that order? is there any difference between models/harnesses
-- does it make sense to delegate search to weaker model or cross agent interaction overhead is too big
-- What can project docs and instruction files for agents tell it?
-- some best practices on how to provide a project structure hints, so agent is more efficient
-- mb something on code structure across files, is there any language specific stuff
-- How does it learn the project's conventions from existing code?
-- Why can't it read the whole repository, and how does that shape exploration?
-- Add a sidenote about cross-repo dependencies and external documentation
--->
+The first thing the agent loads is the instruction file: AGENTS.md, CLAUDE.md or similar. It should contain enough high-level information to navigate the repository: what the main parts are and where they live. These files can be layered: a root file gives the big picture, and files in subdirectories describe local conventions.
+
+Everything else the agent has to find on its own, and it does that mostly by names: it lists directories, looks at file names and greps for identifiers. With a clear folder structure and file names that tell what's inside, it gets to the right code in a few turns. With `utils2.py` and `helpers/misc/`, it has to open files and read them until it finds what it needs.
+
+The harness matters too: advanced harnesses give the model more relevant context than minimalistic ones. One good example is Language server (LSP) integration: instead of grepping for a function name, the agent asks where the function is defined and where it is used, and it sees type errors right after an edit.
+
+Some context lives outside the repository, for example checkouts of other repositories the code depends on. Their paths differ from machine to machine, so they don't belong in the shared instruction file. You can describe such dependencies in a local file that is not committed (e.g. list it in `.gitignore` if the file is part of the team convention, or in `.git/info/exclude` otherwise).
+
 
 ## Finding the relevant code
 
@@ -40,15 +32,7 @@ So, let's take a quick look at how to give the agent the information it needs to
 cite "Claude Code navigates a codebase the way a software engineer would: it traverses the file system, reads files, uses grep to find exactly what it needs, and follows references across the codebase" here from (https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start https://arxiv.org/html/2605.15184v1)
 - a note on LSP integration, mb some ide integrations
 - for long research tasks a separate subagents with cheaper model works
-<!--
-- How does the agent get from a task description to the files that matter?
-- When does text search work, and when is symbol or reference search better?
-- How does it follow the call chain from an entry point?
-- How do tests help to understand how code is used?
-- What can the person give the agent to speed up the search?
-- an overview of tools for project indexing (graph representation) and if they are needed for the modern agents
-- some benchmarks if there are some
--->
+- How good do tests help to understand how code is used
 
 ## Assessing the impact of a change
 
