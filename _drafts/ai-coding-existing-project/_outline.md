@@ -68,9 +68,6 @@ Sorted by relevance. Mostly for section 2; the number in brackets says which sec
 
 ### Monorepos at big companies (sidenote)
 1. Minions, Part 2. Stripe, Feb 2026. https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2 — rule files scoped to subdirectories, global rules rare; prewarmed devbox; tools over MCP. [6]
-2. Background coding agents: context engineering (Honk, Part 2). Spotify, Nov 2025. https://engineering.atspotify.com/2025/11/context-engineering-background-coding-agents-part-2 — no search tools, static prompts; migrations. [6]
-3. How Meta used AI to map tribal knowledge in large-scale data pipelines. Meta, Apr 2026. https://engineering.fb.com/2026/04/06/developer-tools/how-meta-used-ai-to-map-tribal-knowledge-in-large-scale-data-pipelines/ — ~1K-token context files, "compass, not encyclopedia"; one codebase, small test. [6]
-4. Introducing Nova. Dropbox, May 2026. https://dropbox.tech/machine-learning/introducing-nova-our-internal-platform-for-coding-agents — sandbox per session on a monorepo snapshot; local AGENTS.md; Bazel validation. [6]
-5. Efficient software factory. Uber, Aug 2026. https://www.uber.com/blog/efficient-software-factory/ — MCP gateway, tool search, context graph. [6]
-6. Contextual agent playbooks. LinkedIn, QCon AI, Sep 2026. https://infoq.com/presentations/linkedin-context-engineering — code search over ~1,000 repos as an MCP tool. [6]
-7. How is Google using AI for internal code migrations? Google, Jan 2025. https://arxiv.org/abs/2501.06972 — Code Search + Kythe to find locations, build and tests to validate; migrations. [6]
+2. How Meta used AI to map tribal knowledge in large-scale data pipelines. Meta, Apr 2026. https://engineering.fb.com/2026/04/06/developer-tools/how-meta-used-ai-to-map-tribal-knowledge-in-large-scale-data-pipelines/ — ~1K-token context files, "compass, not encyclopedia"; one codebase, small test. [6]
+3. Efficient software factory. Uber, Aug 2026. https://www.uber.com/blog/efficient-software-factory/ — MCP gateway, tool search, context graph. [6]
+4. Contextual agent playbooks. LinkedIn, QCon AI, Sep 2026. https://infoq.com/presentations/linkedin-context-engineering — code search over ~1,000 repos as an MCP tool. [6]
