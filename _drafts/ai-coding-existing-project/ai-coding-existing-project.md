@@ -18,8 +18,12 @@ title: "AI Coding Workflow: Working with an Existing Project"
 <!--
 - What does the agent read first, and why in that order?
 - What can project docs and instruction files for agents tell it?
+- some best practices on how to provide a project structure hints, so agent is more efficient
+- mb something on code structure across files, is there any language specific stuff
 - How does it learn the project's conventions from existing code?
 - Why can't it read the whole repository, and how does that shape exploration?
+- Add a sidenote about cross-repo dependencies and external documentation
+- Add a sidenote about huge monorepos
 -->
 
 ## Finding the relevant code
@@ -30,6 +34,8 @@ title: "AI Coding Workflow: Working with an Existing Project"
 - How does it follow the call chain from an entry point?
 - How do tests help to understand how code is used?
 - What can the person give the agent to speed up the search?
+- an overview of tools for project indexing (graph representation) and if they are needed for the modern agents
+- some benchmarks if there are some
 -->
 
 ## Assessing the impact of a change
@@ -45,18 +51,10 @@ title: "AI Coding Workflow: Working with an Existing Project"
 
 <!--
 - What makes legacy code harder for an agent?
+- how to prevent agent from copying legacy practices
 - How do you change code that has few or no tests?
 - Why keep the existing style instead of rewriting?
 - How small should the steps be?
--->
-
-## Tasks across several files
-
-<!--
-- How do you split a multi-file change into steps?
-- In what order should files be changed?
-- How do you keep files consistent with each other during the change?
-- How do you check each step before moving on?
 -->
 
 ## The Plan → Code → Review loop
@@ -67,6 +65,8 @@ title: "AI Coding Workflow: Working with an Existing Project"
 - How is the code checked against the approved plan?
 - When should you go back to the plan instead of patching the code?
 - What does the loop look like on one small example task?
+- how to prevent endless looping, when to stop
+- some benchmarks if there are any availbale
 -->
 
 ## Git and diffs
@@ -76,6 +76,7 @@ title: "AI Coding Workflow: Working with an Existing Project"
 - How do small commits work as checkpoints and rollback points?
 - Why is the diff the main thing to review?
 - How do git log and git blame give the agent context about why the code is the way it is?
+- Add a sidenote about huge monorepos
 -->
 
 ## Conclusion
