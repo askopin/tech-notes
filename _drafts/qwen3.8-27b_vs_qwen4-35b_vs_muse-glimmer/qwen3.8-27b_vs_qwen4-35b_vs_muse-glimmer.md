@@ -40,6 +40,8 @@ Each project was read in full, built, and checked with `cargo test` and `cargo c
 - **Tasks**: how well the task list breaks down the work and whether it reflects what was actually done.
 - **Commits**: one commit per task, messages, what got committed.
 
+The recording under each verdict shows the final game, run as a debug build (what `cargo run` gives) in an 80×30 terminal.
+
 ### Pi + Qwen4 35B-A3B
 
 | Step | Time | Result |
@@ -51,7 +53,9 @@ Each project was read in full, built, and checked with `cargo test` and `cargo c
 
 **Verdict**: a complete failure. It can't be fixed without digging deep into the code, and it's easier to throw this code away than to fix it.
 
-**Code** (442 lines, 4 modules, no tests; the last interrupted session left uncommitted changes, the review covers the committed version):
+![Pi + Qwen4 35B-A3B: the final game]({{ site.baseurl }}/assets/qwen3.8-27b_vs_qwen4-35b_vs_muse-glimmer/qwen4-pi.gif)
+
+**Code** (442 lines, 4 modules, no tests; the interrupted sessions left unfinished changes, the review and the recording cover the agent's last commit):
 
 - The formation layout is lost on spawn: every ship gets `x = (col * 7) % (width - 1)`, so the 2D patterns turn into scattered columns. Patterns 12 to 15 are copies of one another, which leaves 12 distinct patterns, not 15.
 - Descent speed is counted in rows per tick at 30 ticks per second, so ships cross the 20-row field in under a second. This is the "instant game over".
@@ -73,6 +77,8 @@ Each project was read in full, built, and checked with `cargo test` and `cargo c
 **Verdict**: definitely a success. After the first correction the game was playable, and the bullet limit is technically a prompt issue rather than a coding one.
 
 > Note: this version has the best HUD of all.
+
+![Pi + Qwen3.8 27B: the final game]({{ site.baseurl }}/assets/qwen3.8-27b_vs_qwen4-35b_vs_muse-glimmer/qwen38-pi.gif)
 
 **Code** (836 lines, library + binary, 6 modules, 9 tests, clippy clean):
 
@@ -98,6 +104,8 @@ Each project was read in full, built, and checked with `cargo test` and `cargo c
 
 > Note: for whatever reason it created a nested folder.
 
+![OpenCode + Qwen4 35B-A3B: the final game]({{ site.baseurl }}/assets/qwen3.8-27b_vs_qwen4-35b_vs_muse-glimmer/qwen4-opencode.gif)
+
 **Code** (551 lines, 5 modules, no tests):
 
 - `renderer.rs` and `patterns.rs` are never used: everything, including terminal setup, lives in the 400-line `game_world.rs`.
@@ -117,6 +125,8 @@ Each project was read in full, built, and checked with `cargo test` and `cargo c
 **Verdict**: definitely a success. There are no waves, just an infinite flow of enemies grouped into different patterns. I'm more inclined to accept it than the bullet limit, although in both cases it's just a detail that was not specified in the prompt.
 
 > Note: Claude does know how to properly test a TUI: it simulates the run, redirecting the output to a text file.
+
+![Claude Code + Haiku 5.5: the final game]({{ site.baseurl }}/assets/qwen3.8-27b_vs_qwen4-35b_vs_muse-glimmer/claude-haiku.gif)
 
 **Code** (1,294 lines including tests, 6 modules, 51 tests, clean under `clippy -D warnings`):
 
@@ -142,6 +152,8 @@ DFlash is used as the speculative decoding tool with the default config.
 > Note 1: it completely ignored the "Commit after each meaningful change" instruction, so all the code is added in a single commit.
 >
 > Note 2: it uses the fewest tokens.
+
+![Pi + Muse Glimmer: the final game]({{ site.baseurl }}/assets/qwen3.8-27b_vs_qwen4-35b_vs_muse-glimmer/glimmer-pi.gif)
 
 **Code** (689 lines, 4 modules, 16 tests):
 
