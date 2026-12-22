@@ -15,7 +15,7 @@ Three local models got the same small coding task through an agent harness, and 
   - Qwen3.8 27B (`rapid-mlx/Qwen3.8-27B-4bit-MTP-MLX`);
   - Muse Glimmer 1.5 30B (`mlx-community/Muse-Glimmer-1.5-30B-MLX-4bit`), a community MLX port, run with DFlash speculative decoding in its default configuration.
 - **Sampling**: repetition penalty 1.3 for both Qwen models; without it they get stuck almost immediately. Muse Glimmer runs with the defaults.
-- **Agents**: Pi for all three local models, OpenCode for Qwen4 35B-A3B, and Claude Code with Haiku 5.5 as the cloud reference.
+- **Agents**: Pi for all three local models, and Claude Code with Haiku 5.5 as the cloud reference. Qwen4 35B-A3B was also run in OpenCode, to make sure its poor result in Pi is not a harness issue.
 - **Chat**: Rapid-MLX + Open WebUI.
 
 > Disclaimer: the Muse Glimmer results could be skewed. The MLX port is made by the community, and sometimes the answer is duplicated (e.g. on "ping" it responds "pongpong"), which points to potential issues with engine compatibility.
@@ -154,15 +154,13 @@ DFlash is used as the speculative decoding tool with the default config.
 
 ### Summary
 
-| Agent + model | Time | Corrections | Outcome | Architecture | Tests | Correctness | Tasks | Commits |
-|---|---:|---:|---|:-:|:-:|:-:|:-:|:-:|
-| Pi + Qwen4 35B-A3B | 29 min | 3 | failure | 2 | 1 | 1 | 2 | 2 |
-| Pi + Qwen3.8 27B | 30 min | 3 | success | 4 | 3 | 4 | 4 | 4 |
-| OpenCode + Qwen4 35B-A3B | ~18 min | 4 | failure | 1 | 1 | 1 | 1 | 2 |
-| Claude Code + Haiku 5.5 | 12 min | 0 | success | 5 | 5 | 5 | 5 | 5 |
-| Pi + Muse Glimmer | 55 min | 2 | mixed | 3 | 3 | 2 | 3 | 1 |
-
-Time is the sum of all steps, interrupted ones included.
+| Agent + model | Corrections | Outcome | Architecture | Tests | Correctness | Tasks | Commits |
+|---|---:|---|:-:|:-:|:-:|:-:|:-:|
+| Pi + Qwen4 35B-A3B | 3 | failure | 2 | 1 | 1 | 2 | 2 |
+| Pi + Qwen3.8 27B | 3 | success | 4 | 3 | 4 | 4 | 4 |
+| OpenCode + Qwen4 35B-A3B | 4 | failure | 1 | 1 | 1 | 1 | 2 |
+| Claude Code + Haiku 5.5 | 0 | success | 5 | 5 | 5 | 5 | 5 |
+| Pi + Muse Glimmer | 2 | mixed | 3 | 3 | 2 | 3 | 1 |
 
 ## Chat "benchmark"
 
