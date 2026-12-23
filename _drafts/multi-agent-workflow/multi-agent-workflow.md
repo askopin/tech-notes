@@ -83,6 +83,8 @@ So far the article has been about splitting one task between agents. Running sev
 
 This is the main reason I keep tasks in separate worktrees even when only one agent runs at a time: switching between tasks becomes cheap for me, not only for the agents.
 
+**Reviewing other people's code.** A colleague's pull request is one more task of the same kind. It gets its own worktree on the PR branch and its own agent to help with the review: walk through the change, build it and run the tests, find where the new code is called from, draft comments. My ongoing work is not touched: nothing to stash, no branch switch, no rebuild of my checkout afterwards. The review agent doesn't see the context of my own tasks either, so it starts with a clean one. When the review is done, the worktree goes away together with its build output.
+
 The limit is the person, not the machine. Every running task produces questions, plans to approve and diffs to read, and each switch costs me a few minutes of remembering where the task was. Past a certain number of active tasks, agents sit idle waiting for answers, and the reviews I do get shallower.
 
 ## One worktree per task

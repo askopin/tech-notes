@@ -23,7 +23,7 @@ prompt: >
 | 3 | When a clean context is worth paying for | 400 | Lost reasoning is usually a cost, sometimes the goal. Review: the model is biased to its own decisions and protects them even when far from optimal; repeated rounds; getting unstuck; long sessions. The handoff still has to carry requirements and result. |
 | 4 | Discovery, implementation and review with different models | 330 | Which model fits each role; handoff through files; model tiers per role (Anthropic models as an example). Diagram: roles. |
 | | *Part 2: several tasks at once* | | |
-| 5 | Why run several tasks in parallel | 350 | Parallel prototypes, waiting for design/product/external dependencies/approvals, keeping a task's state in its worktree; the person as the limit. Diagram: timeline. |
+| 5 | Why run several tasks in parallel | 350 | Parallel prototypes, waiting for design/product/external dependencies/approvals, keeping a task's state in its worktree, reviewing other people's code in its own worktree with its own agent; the person as the limit. Diagram: timeline. |
 | 6 | One worktree per task | 450 | Worktree + branch per unit of work, the example setup's layout, slots and dependencies, squashed landing, cleanup checks, conflicts and tracks. Diagram: worktrees. |
 | 7 | Build isolation and cleanup | 400 | Ports, databases; per-worktree values in `.env`; DerivedData keyed by path and left behind; `-derivedDataPath`; package caches. Diagram: DerivedData. |
 | 8 | Queueing builds | 280 | Competition for CPU, memory and simulators; xq. Diagram: build queue. |
