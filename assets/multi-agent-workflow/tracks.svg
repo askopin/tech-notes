@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300"><style>
+text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:14px;fill:#222}
+.s{font-size:12px;fill:#555}.t{font-weight:600}.m{font-family:Menlo,Consolas,monospace;font-size:12px;fill:#333}
+.b{fill:#f4f6f8;stroke:#555;stroke-width:1.2}.a{fill:#eaf2fb;stroke:#2a6cb0;stroke-width:1.2}.r{fill:#fdf1e6;stroke:#c06a1e;stroke-width:1.2}.g{fill:#eef6ee;stroke:#3d8a3d;stroke-width:1.2}.x{fill:#f6f6f6;stroke:#999;stroke-width:1.2;stroke-dasharray:5 4}
+.l{stroke:#444;stroke-width:1.4;fill:none;marker-end:url(#h)}.d{stroke:#888;stroke-width:1.2;fill:none;stroke-dasharray:5 4}
+</style>
+<defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#444"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="115" y="42" width="170" height="210" rx="8" fill="#f7f7f7"/><rect x="315" y="42" width="170" height="210" rx="8" fill="#f7f7f7"/><rect x="515" y="42" width="170" height="210" rx="8" fill="#f7f7f7"/>
+<text class="t" x="200" y="30" text-anchor="middle">Wave 1</text><text class="t" x="400" y="30" text-anchor="middle">Wave 2</text><text class="t" x="600" y="30" text-anchor="middle">Wave 3</text>
+<text class="t" x="20" y="85">data</text><text class="t" x="20" y="155">api</text><text class="t" x="20" y="225">ui</text>
+<rect class="a" x="125" y="60" width="150" height="40" rx="6"/><text class="m" x="200" y="85" text-anchor="middle">customer-model</text>
+<rect class="a" x="125" y="130" width="150" height="40" rx="6"/><text class="m" x="200" y="155" text-anchor="middle">auth</text>
+<rect class="a" x="125" y="200" width="150" height="40" rx="6"/><text class="m" x="200" y="225" text-anchor="middle">ui-shell</text>
+<rect class="r" x="325" y="60" width="150" height="40" rx="6"/><text class="m" x="400" y="85" text-anchor="middle">invoice-model</text>
+<text class="s" x="400" y="120" text-anchor="middle">thin wave: blocks wave 3</text>
+<rect class="a" x="525" y="130" width="150" height="40" rx="6"/><text class="m" x="600" y="155" text-anchor="middle">invoice-api</text>
+<rect class="a" x="525" y="200" width="150" height="40" rx="6"/><text class="m" x="600" y="225" text-anchor="middle">invoice-screen</text>
+<path class="l" d="M275,80 L323,80"/>
+<path class="l" d="M475,85 L523,143"/>
+<path class="l" d="M475,95 L523,210"/>
+<path class="l" d="M275,155 L523,155"/>
+<path class="l" d="M275,225 L523,225"/>
+<text class="s" x="20" y="285">rows: tracks · columns: waves of tasks ready at the same time · arrows: build dependencies</text>
+</svg>

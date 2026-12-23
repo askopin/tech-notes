@@ -87,6 +87,19 @@ This is the main reason I keep tasks in separate worktrees even when only one ag
 
 The limit is the person, not the machine. Every running task produces questions, plans to approve and diffs to read, and each switch costs me a few minutes of remembering where the task was. Past a certain number of active tasks, agents sit idle waiting for answers, and the reviews I do get shallower.
 
+### Planning for parallel work
+
+Parallel writes pay off only when the tasks are independent, and independence doesn't happen by itself: it has to be planned before the first agent starts. In my setup this is part of discovery. Once the work is split into tasks, each task gets two lists of dependencies:
+
+- spec dependencies: tasks whose decisions this spec has to read first, such as a data model or an API contract;
+- build dependencies: tasks whose code has to be merged before this one can be built.
+
+The tasks are also grouped into tracks: thematic lanes such as data, API and UI, chosen so that tasks in different tracks rarely touch the same files. From the dependencies a script computes waves: sets of tasks that are ready at the same time and can be started together.
+
+![Tasks grouped by track and wave; a wave with one task blocks everything after it]({{ site.baseurl }}/assets/multi-agent-workflow/tracks.svg)
+
+The waves show where parallel work is possible and where it isn't. A wave with a single task is a bottleneck: everything after it waits for that one task, however many agents are free. Such spots are cheaper to fix in the plan than to discover when the agents are already idle, for example by splitting the blocking task, or by agreeing on an interface first so that the tasks that depend on it can start against it.
+
 ## One worktree per task
 
 Several agents can't share one checkout: one switches the branch while the other is building, or two of them edit the same file. Git worktrees solve this. Each worktree is a separate directory with its own branch and its own working files, backed by the same repository, so creating one is fast and doesn't copy the history.
@@ -105,7 +118,7 @@ The agent commits freely on its branch. When the stage is done, it lands as one 
 
 Cleanup is a separate step with checks: the branch must have landed on `main`, the worktree must be clean, and the `.env` files are compared with the main checkout before removal, so a secret the agent changed is not silently lost. Discarding unfinished work needs explicit confirmation.
 
-Parallel branches still meet on `main`. Two agents that change the same files in parallel produce conflicts at landing time, and resolving them takes more context than either agent has. My setup handles this before any work starts: during discovery, tickets that touch the same area go into one track and run one after another, and only tickets from different tracks run in parallel. Before landing, the worker rebases its branch onto the current `main`; any conflict outside its own ticket file stops the landing for the worker to resolve, so it never reaches `main`.
+Parallel branches still meet on `main`. Two agents that change the same files in parallel produce conflicts at landing time, and resolving them takes more context than either agent has. Most of this is handled in planning, as described above: tasks that need each other's code don't run at the same time, and tracks keep parallel tasks in different parts of the code. Before landing, the worker rebases its branch onto the current `main`; any conflict outside its own ticket file stops the landing for the worker to resolve, so it never reaches `main`.
 
 > Note: Many agent harnesses have built-in worktree support, for example the `--worktree` flag in Claude Code. They cover creating the worktree and copying gitignored files, but not what happens to build output, which is the subject of the next section.
 
