@@ -6,9 +6,9 @@ title: "Multi-Agent Workflows: Roles, Models, Worktrees and Builds"
 
 The [previous article]({{ site.baseurl }}/ai-coding-existing-project/) described one agent working through a task in a Plan → Code → Review loop. The next step is to split that work between several agents: one explores and plans, another writes the code, a third reviews it, and several such tasks run at the same time.
 
-This brings two kinds of problems. The first is about the agents themselves: every handoff costs tokens and loses information, so it has to pay for itself. The second is about the machine: several agents working on one repository need separate checkouts, and several builds running at once need separate build folders, cleanup and some kind of queue.
+These are two different things, and the article covers them in this order. The first is splitting one task between agents: every handoff costs tokens and loses information, so it has to pay for itself, and sometimes losing information is exactly the point. The second is running several tasks at once: several agents working on one repository need separate checkouts, and several builds running at once need separate build folders, cleanup and some kind of queue.
 
-As an example I use my own setup, which I call flow. It is tied closely to the tools I use (Claude Code, the [herdr](https://herdr.dev) terminal multiplexer and [OpenSpec](https://github.com/Fission-AI/OpenSpec)), so I don't publish it; take it as an illustration of the ideas, not as a tool to install.
+As an example I use my own setup: a set of scripts and agent instructions that runs a project as a queue of tasks worked on by several agents. It is tied closely to the tools I use (my coding agent, the [herdr](https://herdr.dev) terminal multiplexer and [OpenSpec](https://github.com/Fission-AI/OpenSpec)), so I don't publish it; take it as an illustration of the ideas, not as a tool to install. Model and tool names below are examples too: the approach doesn't depend on a particular provider.
 
 ## The cost of switching between agents
 
@@ -26,13 +26,52 @@ So a split is worth it when the parts are really independent, or when the clean 
 
 - read-only research, where the subagent reads a lot and returns a few lines ([Cognition's later post](https://cognition.com/blog/multi-agents-working) reports that this works, while parallel writers to the same code still don't);
 - independent tasks that touch different parts of the code and can run side by side;
-- review, where the reviewer must not share the author's context (see below).
+- review and other checks, where the fresh context is the reason to split (next section).
 
 For a small change, one agent with one context is cheaper and faster.
 
-## Why run tasks in parallel anyway
+## When a clean context is worth paying for
 
-The costs above are about splitting one task between agents. Running several tasks side by side is a different question, and it pays off for reasons that have little to do with tokens.
+The first section treats lost reasoning as a cost: the next agent doesn't know why an approach was picked or rejected. Most of the time that is a loss. In some cases it is exactly what you want to get rid of, and then the clean context is worth the extra tokens.
+
+**Review.** A model that made the decisions tends to be biased towards them. Ask it to review its own work in the same session, and it reads the code through its own reasoning: it remembers what it meant to write and checks that, instead of what is actually there. When it does find a weak spot, it explains why the choice was reasonable and protects it, even if the decision is far from optimal. Handing the reviewer the author's reasoning has the same effect in a milder form: the reviewer starts from the author's conclusions and looks for confirmation. A reviewer with a clean context sees only the spec or plan and the diff, the same as a human reviewer would, and judges the result, not the intentions.
+
+**Repeated review rounds.** After a fix, the next review should start fresh again. A reviewer that remembers its previous comments checks whether they were addressed, and stops looking at the rest of the code.
+
+**Getting unstuck.** An agent that has spent an hour on a bug has a context full of hypotheses it already tried, and it keeps circling around them. A fresh agent with a short description of the symptom and what was ruled out often finds a different direction, because it isn't anchored on the first explanation.
+
+**Long sessions.** A long implementation session ends with a context full of file contents, test output and failed attempts. A review done in that context is done by a model that recalls less of what it reads.
+
+A clean context has a price besides tokens: the new agent knows only what it was given. So the handoff has to carry the requirements and the result, and leave out only the reasoning. A reviewer that gets only a diff, without the plan, can check code style but not whether the change does what it should. And a fresh implementer working from a vague plan will rediscover everything the planner already knew, which is the cost from the first section without the benefit.
+
+## Discovery, implementation and review with different models
+
+The three steps of the loop need different things from a model.
+
+**Discovery and planning** need the strongest model. This is where the agent reads the code, asks the person questions, weighs approaches and writes the plan. A mistake here is the most expensive one, because everything after it builds on the plan. The step is also short compared to implementation, so a slow and expensive model costs less in total than it seems.
+
+**Implementation** against a good plan is mostly mechanical: the files, the approach and the checks are already written down. A cheaper and faster model handles it well, and this is where most of the tokens go, so the savings are real. If the cheaper model keeps getting stuck, it usually means the plan is not detailed enough, not that the implementation needs a stronger model.
+
+**Review** needs a model that is at least as strong as the implementer and, as described above, a clean context in every round. A spec review is worth the strongest model: a gap in the spec costs more than a bug in the code.
+
+![Discovery writes the spec, the implementer works from it, a fresh reviewer checks the diff against it]({{ site.baseurl }}/assets/multi-agent-workflow/roles.svg)
+
+For this to work, the handoff between the steps has to go through files, not through the chat: the plan or spec, the task list, a progress file. A file can be read by any agent, survives a restart and can be checked by the person. An instruction passed only in a prompt is lost the moment the session ends.
+
+In my setup, each kind of agent runs on a fixed model tier:
+
+| Agent | Model tier | Context |
+|---|---|---|
+| Discovery, spec, maintenance | strongest | own session, talks to the person |
+| Spec reviewer | strongest | fresh subagent each round |
+| Implementer | cheaper, faster | subagent inside the build worker |
+| Implementation reviewer | cheaper, faster | fresh subagent each round |
+
+As an example, with Anthropic models that is Opus for the strongest tier and Sonnet for the cheaper one; other providers offer similar pairs of a large and a mid-size model. The models are pinned per kind of agent, so the person's default model doesn't change how a task is built. Reviewers never commit; they return a report, and the worker decides what to fix.
+
+## Why run several tasks in parallel
+
+So far the article has been about splitting one task between agents. Running several tasks side by side is a different question. It costs the same tokens per task, and it pays off for reasons that have little to do with tokens.
 
 **Parallel prototypes.** When it's not clear which approach is right, two or three agents can build rough versions of different approaches at the same time. Comparing working prototypes is faster and more reliable than arguing about a design on paper, and the prototypes that lose cost only tokens. Each prototype needs its own branch and checkout, so they don't overwrite each other.
 
@@ -46,40 +85,11 @@ This is the main reason I keep tasks in separate worktrees even when only one ag
 
 The limit is the person, not the machine. Every running task produces questions, plans to approve and diffs to read, and each switch costs me a few minutes of remembering where the task was. Past a certain number of active tasks, agents sit idle waiting for answers, and the reviews I do get shallower.
 
-## Discovery, implementation and review with different models
-
-The three steps of the loop need different things from a model.
-
-**Discovery and planning** need the strongest model. This is where the agent reads the code, asks the person questions, weighs approaches and writes the plan. A mistake here is the most expensive one, because everything after it builds on the plan. The step is also short compared to implementation, so a slow and expensive model costs less in total than it seems.
-
-**Implementation** against a good plan is mostly mechanical: the files, the approach and the checks are already written down. A cheaper and faster model handles it well, and this is where most of the tokens go, so the savings are real. If the cheaper model keeps getting stuck, it usually means the plan is not detailed enough, not that the implementation needs a stronger model.
-
-**Review** needs a model that is at least as strong as the implementer, and, more importantly, a clean context. An agent reviewing its own work in the same session reads the code through its own reasoning: it remembers what it meant to write, and checks that instead of what is actually there. A fresh reviewer sees only the plan and the diff, the same as a human reviewer would. The same applies to repeated rounds: after a fix, the next review should again start fresh, otherwise the reviewer checks whether its own comments were addressed instead of reviewing the code.
-
-![Discovery writes the spec, the implementer works from it, a fresh reviewer checks the diff against it]({{ site.baseurl }}/assets/multi-agent-workflow/roles.svg)
-
-Context rot is the second reason. A long implementation session ends with a context full of file contents, test output and failed attempts. A review done in that context is done by a model that recalls less of what it reads.
-
-For this to work, the handoff between the steps has to go through files, not through the chat: the plan or spec, the task list, a progress file. A file can be read by any agent, survives a restart and can be checked by the person. An instruction passed only in a prompt is lost the moment the session ends.
-
-A clean context doesn't help when the handoff artifact is poor. A reviewer that gets only a diff, without the plan, can check code style but not whether the change does what it should. And a fresh implementer working from a vague plan will rediscover everything the planner already knew, which is the cost from the first section without the benefit.
-
-In flow, each kind of agent runs on a fixed model:
-
-| Agent | Model | Context |
-|---|---|---|
-| Discovery, spec, maintenance | Opus | own session, talks to the person |
-| Spec reviewer | Opus | fresh subagent each round |
-| Implementer | Sonnet | subagent inside the build worker |
-| Implementation reviewer | Sonnet | fresh subagent each round |
-
-The models are pinned per kind of agent, so the person's default model doesn't change how a task is built. Reviewers never commit; they return a report, and the worker decides what to fix.
-
-## One worktree per agent
+## One worktree per task
 
 Several agents can't share one checkout: one switches the branch while the other is building, or two of them edit the same file. Git worktrees solve this. Each worktree is a separate directory with its own branch and its own working files, backed by the same repository, so creating one is fast and doesn't copy the history.
 
-The idea behind flow is simple: the project is a queue of tickets, and each ticket goes through two stages, spec and build. Every stage of every ticket, plus discovery and maintenance runs, becomes a separate unit of work with:
+My setup is built on a simple idea: the project is a queue of tickets, and each ticket goes through two stages, spec and build. Every stage of every ticket, plus discovery and maintenance runs, becomes a separate unit of work with:
 
 - its own worktree at `~/worktrees/<project>/<kind>-<id>`, on a branch such as `build/<id>`;
 - its own terminal workspace with the agent running in it, where I answer its questions;
@@ -93,9 +103,9 @@ The agent commits freely on its branch. When the stage is done, it lands as one 
 
 Cleanup is a separate step with checks: the branch must have landed on `main`, the worktree must be clean, and the `.env` files are compared with the main checkout before removal, so a secret the agent changed is not silently lost. Discarding unfinished work needs explicit confirmation.
 
-Parallel branches still meet on `main`. Two agents that change the same files in parallel produce conflicts at landing time, and resolving them takes more context than either agent has. flow handles this before any work starts: during discovery, tickets that touch the same area go into one track and run one after another, and only tickets from different tracks run in parallel. Before landing, the worker rebases its branch onto the current `main`; any conflict outside its own ticket file stops the landing for the worker to resolve, so it never reaches `main`.
+Parallel branches still meet on `main`. Two agents that change the same files in parallel produce conflicts at landing time, and resolving them takes more context than either agent has. My setup handles this before any work starts: during discovery, tickets that touch the same area go into one track and run one after another, and only tickets from different tracks run in parallel. Before landing, the worker rebases its branch onto the current `main`; any conflict outside its own ticket file stops the landing for the worker to resolve, so it never reaches `main`.
 
-> Note: Claude Code has built-in worktree support (`claude --worktree`), and other harnesses have similar options. They cover creating the worktree and copying gitignored files, but not what happens to build output, which is the subject of the next section.
+> Note: Many agent harnesses have built-in worktree support, for example the `--worktree` flag in Claude Code. They cover creating the worktree and copying gitignored files, but not what happens to build output, which is the subject of the next section.
 
 ## Build isolation and cleanup
 
@@ -137,6 +147,6 @@ xq run --label "MyApp build" -- xcodebuild -scheme MyApp -derivedDataPath build/
 - All `xq run` calls on the Mac join one queue. By default one job runs at a time; a policy can admit more depending on memory, memory pressure, temperature and CPU load.
 - Jobs that write the same DerivedData never run at the same time, and each simulator is lent to one job at a time.
 - There is no daemon: the state is a JSON file behind a file lock.
-- `xq mcp` exposes the queue to agents as an MCP server, and `xq guide` prints the rules an agent should follow; the README suggests pointing to it from `AGENTS.md` or `CLAUDE.md`.
+- `xq mcp` exposes the queue to agents as an MCP server, and `xq guide` prints the rules an agent should follow; the README suggests pointing to it from the agent's instruction file (`AGENTS.md` or similar).
 
 The queue makes each build wait, but the total time for all agents is usually shorter, since builds that don't compete for the CPU finish faster, and failed tests are real failures, not timeouts.

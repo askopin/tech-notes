@@ -6,7 +6,7 @@ prompt: >
   costs, and why parallel work pays off anyway (prototypes, waiting for people,
   keeping a task's state between switches); separate agents with different
   models for discovery, implementation and review, and why and when a clean
-  context matters; one git worktree per agent, with flow as an example of the
+  context matters; one git worktree per agent, with the author's setup as an example of the
   idea (not shared: tied to the author's tools); isolating builds and removing
   build artifacts together with the worktree (Xcode DerivedData); queueing
   builds with tools such as xq.
@@ -17,17 +17,21 @@ prompt: >
 | # | Section | Words | What it covers |
 |---|---------|------:|----------------|
 | 0 | Title | ~10 | |
-| 1 | Intro | 160 | One agent vs several; the two kinds of problems; flow as an example of the idea, not a published tool. |
+| 1 | Intro | 180 | One agent vs several; the article's two parts (one task split between agents, several tasks at once); the author's setup as an example of the idea, not a published tool; provider-agnostic, model names only as examples. |
+| | *Part 1: one task, several agents* | | |
 | 2 | The cost of switching between agents | 340 | Token multiplier (Anthropic numbers), cold start, no shared cache, lossy handoffs, coordinator context, latency. When a split is worth it. Diagram: subagent context. |
-| 3 | Why run tasks in parallel anyway | 350 | Parallel prototypes, waiting for design/product/external dependencies/approvals, keeping a task's state in its worktree when switching away and back; the person as the limit. Diagram: timeline. |
-| 4 | Discovery, implementation and review with different models | 520 | What each role needs and which model fits; handoff through files; why the reviewer gets a clean context; when it doesn't help; flow's model table. Diagram: roles. |
-| 5 | One worktree per agent | 450 | Worktree + branch per unit of work, flow's layout, slots and dependencies, squashed landing, cleanup checks, conflicts and tracks. Diagram: worktrees. |
-| 6 | Build isolation and cleanup | 400 | Shared state outside the repo (ports, databases); per-worktree values in `.env`; DerivedData keyed by path and left behind; `-derivedDataPath`; package caches. Diagram: DerivedData. |
-| 7 | Queueing builds | 280 | Competition for CPU, memory and simulators; xq. Diagram: build queue. |
-|   | **Total** | **~2,500** | |
+| 3 | When a clean context is worth paying for | 400 | Lost reasoning is usually a cost, sometimes the goal. Review: the model is biased to its own decisions and protects them even when far from optimal; repeated rounds; getting unstuck; long sessions. The handoff still has to carry requirements and result. |
+| 4 | Discovery, implementation and review with different models | 330 | Which model fits each role; handoff through files; model tiers per role (Anthropic models as an example). Diagram: roles. |
+| | *Part 2: several tasks at once* | | |
+| 5 | Why run several tasks in parallel | 350 | Parallel prototypes, waiting for design/product/external dependencies/approvals, keeping a task's state in its worktree; the person as the limit. Diagram: timeline. |
+| 6 | One worktree per task | 450 | Worktree + branch per unit of work, the example setup's layout, slots and dependencies, squashed landing, cleanup checks, conflicts and tracks. Diagram: worktrees. |
+| 7 | Build isolation and cleanup | 400 | Ports, databases; per-worktree values in `.env`; DerivedData keyed by path and left behind; `-derivedDataPath`; package caches. Diagram: DerivedData. |
+| 8 | Queueing builds | 280 | Competition for CPU, memory and simulators; xq. Diagram: build queue. |
+|   | **Total** | **~2,730** | Over the 2,500 target. |
 
 ## Notes
 - Sample project: `~/Projects/agentic_flow` (README, `docs/design.md`). Don't link it.
+- Provider-agnostic: model and tool names only as labeled examples; the example setup is not named.
 - Diagrams are hand-written SVGs in `assets/multi-agent-workflow/`.
 - No conclusion section.
 
