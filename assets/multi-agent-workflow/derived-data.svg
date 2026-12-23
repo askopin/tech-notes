@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 270" width="720" height="270"><style>
+text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:14px;fill:#222}
+.s{font-size:12px;fill:#555}.t{font-weight:600}.m{font-family:Menlo,Consolas,monospace;font-size:12px;fill:#333}
+.b{fill:#f4f6f8;stroke:#555;stroke-width:1.2}.a{fill:#eaf2fb;stroke:#2a6cb0;stroke-width:1.2}.r{fill:#fdf1e6;stroke:#c06a1e;stroke-width:1.2}.g{fill:#eef6ee;stroke:#3d8a3d;stroke-width:1.2}.x{fill:#f6f6f6;stroke:#999;stroke-width:1.2;stroke-dasharray:5 4}
+.l{stroke:#444;stroke-width:1.4;fill:none;marker-end:url(#h)}.d{stroke:#888;stroke-width:1.2;fill:none;stroke-dasharray:5 4}
+</style>
+<defs><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#444"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<text class="t" x="20" y="26">Default location</text>
+<rect class="b" x="20" y="40" width="330" height="210" rx="8"/>
+<text class="m" x="36" y="64">~/Library/Developer/Xcode/DerivedData/</text>
+<rect class="g" x="40" y="80" width="290" height="40" rx="4"/><text class="m" x="54" y="98">App-ab12…</text><text class="s" x="54" y="113">main checkout</text>
+<rect class="r" x="40" y="130" width="290" height="40" rx="4"/><text class="m" x="54" y="148">App-cd34…</text><text class="s" x="54" y="163">worktree removed last week, folder stays</text>
+<rect class="r" x="40" y="180" width="290" height="40" rx="4"/><text class="m" x="54" y="198">App-ef56…</text><text class="s" x="54" y="213">worktree removed yesterday, folder stays</text>
+<text class="s" x="36" y="240">one folder per checkout path, several GB each</text>
+<text class="t" x="390" y="26">-derivedDataPath build/DerivedData</text>
+<rect class="a" x="390" y="40" width="310" height="210" rx="8"/>
+<text class="m" x="406" y="64">~/worktrees/app/build-tax-rules/</text>
+<rect class="b" x="410" y="80" width="270" height="34" rx="4"/><text class="m" x="424" y="102">App.xcodeproj, Sources/, …</text>
+<rect class="g" x="410" y="124" width="270" height="40" rx="4"/><text class="m" x="424" y="142">build/DerivedData/</text><text class="s" x="424" y="157">in .gitignore</text>
+<text class="s" x="406" y="200">git worktree remove deletes</text>
+<text class="s" x="406" y="218">the build output together</text>
+<text class="s" x="406" y="236">with the sources</text>
+</svg>
